@@ -9,6 +9,7 @@ use App\Models\Book;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class BookController extends Controller
@@ -41,7 +42,13 @@ class BookController extends Controller
 
     public function store(BookRequest $request): JsonResponse
     {
-        $book = Book::query()->create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('cover_image')) {
+            $data['cover_image'] = $request->file('cover_image')->store('books', 'public');
+        }
+
+        $book = Book::query()->create($data);
 
         return (new BookResource($book->load('category')))
             ->response()
@@ -50,13 +57,28 @@ class BookController extends Controller
 
     public function update(BookRequest $request, Book $book): BookResource
     {
-        $book->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('cover_image')) {
+            if ($book->cover_image) {
+                Storage::disk('public')->delete($book->cover_image);
+            }
+            $data['cover_image'] = $request->file('cover_image')->store('books', 'public');
+        } else {
+            unset($data['cover_image']);
+        }
+
+        $book->update($data);
 
         return new BookResource($book->fresh('category'));
     }
 
     public function destroy(Book $book): JsonResponse
     {
+        if ($book->cover_image) {
+            Storage::disk('public')->delete($book->cover_image);
+        }
+
         $book->delete();
 
         return response()->json([
