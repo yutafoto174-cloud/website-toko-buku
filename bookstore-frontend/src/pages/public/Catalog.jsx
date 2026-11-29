@@ -14,7 +14,7 @@ export default function Catalog() {
   const [categories, setCategories] = useState([]);
   const [page, setPage] = useState(1);
 
-  const { books, loading, setParams } = useBooks();
+  const { books, meta, loading, setParams } = useBooks();
   const { addToCart } = useCart();
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function Catalog() {
 
       <Pagination
         currentPage={page}
-        totalPages={1}
+        totalPages={meta.last_page || 1}
         onPageChange={(nextPage) => {
           setPage(nextPage);
           setParams({ search, category_id: selectedCategory, page: nextPage });
