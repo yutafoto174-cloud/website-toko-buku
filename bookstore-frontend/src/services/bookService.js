@@ -10,10 +10,20 @@ const bookService = {
     return data;
   },
   async create(payload) {
-    const { data } = await api.post('/books', payload);
+    const config = payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
+    const { data } = await api.post('/books', payload, config);
     return data;
   },
   async update(id, payload) {
+    if (payload instanceof FormData) {
+      if (!payload.has('_method')) {
+        payload.append('_method', 'PUT');
+      }
+      const { data } = await api.post(`/books/${id}`, payload, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return data;
+    }
     const { data } = await api.put(`/books/${id}`, payload);
     return data;
   },
