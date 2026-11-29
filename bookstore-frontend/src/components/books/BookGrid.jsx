@@ -1,0 +1,19 @@
+import BookCard from './BookCard';
+
+export default function BookGrid({ books = [], onAddToCart }) {
+  if (books.length === 0) {
+    return (
+      <div className="text-center py-12 bg-white rounded-xl border border-slate-200 text-slate-500">
+        Belum ada buku yang tersedia.
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+      {books.map((book) => (
+        <BookCard key={book.id} book={book} onAddToCart={onAddToCart} />
+      ))}
+    </div>
+  );
+}
