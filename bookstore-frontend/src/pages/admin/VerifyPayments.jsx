@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import paymentService from '../../services/paymentService';
 import PaymentVerification from '../../components/admin/PaymentVerification';
 import Loading from '../../components/common/Loading';
@@ -21,8 +22,13 @@ export default function VerifyPayments() {
   }, []);
 
   const handleVerify = async (paymentId, status) => {
-    await paymentService.verify(paymentId, status);
-    loadPayments();
+    try {
+      await paymentService.verify(paymentId, status);
+      toast.success(status === 'verified' ? 'Pembayaran berhasil diterima!' : 'Pembayaran ditolak.');
+      loadPayments();
+    } catch {
+      toast.error('Gagal memproses verifikasi pembayaran.');
+    }
   };
 
   return (
