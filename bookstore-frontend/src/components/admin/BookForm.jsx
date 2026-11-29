@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-export default function BookForm({ initialData = {}, categories = [], onSubmit, onCancel }) {
+export default function BookForm({ initialData = {}, categories = [], errors = {}, submitting = false, onSubmit, onCancel }) {
   const [form, setForm] = useState({
     title: initialData.title || '',
     author: initialData.author || '',
@@ -9,14 +9,46 @@ export default function BookForm({ initialData = {}, categories = [], onSubmit, 
     stock: initialData.stock ?? 0,
     description: initialData.description || '',
   });
+  const [coverFile, setCoverFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(initialData.cover_url || '');
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl && previewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   const handleChange = (field) => (e) => {
     setForm({ ...form, [field]: e.target.value });
   };
 
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0] || null;
+    setCoverFile(file);
+    if (file) {
+      setPreviewUrl(URL.createObjectURL(file));
+    } else {
+      setPreviewUrl(initialData.cover_url || '');
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(form);
+    const formData = new FormData();
+    formData.append('title', form.title);
+    formData.append('author', form.author);
+    if (form.category_id) {
+      formData.append('category_id', form.category_id);
+    }
+    formData.append('price', form.price);
+    formData.append('stock', form.stock);
+    formData.append('description', form.description || '');
+    if (coverFile) {
+      formData.append('cover_image', coverFile);
+    }
+    onSubmit(formData);
   };
 
   return (
@@ -28,8 +60,9 @@ export default function BookForm({ initialData = {}, categories = [], onSubmit, 
           required
           value={form.title}
           onChange={handleChange('title')}
-          className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+          className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.title ? 'border-red-500' : 'border-slate-300'}`}
         />
+        {errors.title && <p className="mt-1 text-xs text-red-600">{errors.title[0]}</p>}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -39,21 +72,23 @@ export default function BookForm({ initialData = {}, categories = [], onSubmit, 
             required
             value={form.author}
             onChange={handleChange('author')}
-            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+            className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.author ? 'border-red-500' : 'border-slate-300'}`}
           />
+          {errors.author && <p className="mt-1 text-xs text-red-600">{errors.author[0]}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">Kategori</label>
           <select
             value={form.category_id}
             onChange={handleChange('category_id')}
-            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+            className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.category_id ? 'border-red-500' : 'border-slate-300'}`}
           >
             <option value="">Pilih Kategori</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
+          {errors.category_id && <p className="mt-1 text-xs text-red-600">{errors.category_id[0]}</p>}
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -65,8 +100,9 @@ export default function BookForm({ initialData = {}, categories = [], onSubmit, 
             required
             value={form.price}
             onChange={handleChange('price')}
-            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+            className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.price ? 'border-red-500' : 'border-slate-300'}`}
           />
+          {errors.price && <p className="mt-1 text-xs text-red-600">{errors.price[0]}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">Stok</label>
@@ -76,8 +112,9 @@ export default function BookForm({ initialData = {}, categories = [], onSubmit, 
             required
             value={form.stock}
             onChange={handleChange('stock')}
-            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+            className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.stock ? 'border-red-500' : 'border-slate-300'}`}
           />
+          {errors.stock && <p className="mt-1 text-xs text-red-600">{errors.stock[0]}</p>}
         </div>
       </div>
       <div>
@@ -89,14 +126,36 @@ export default function BookForm({ initialData = {}, categories = [], onSubmit, 
           className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
         />
       </div>
+      <div>
+        <label className="block text-sm font-medium text-slate-700 mb-1">Foto Cover Buku</label>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleFileChange}
+          className="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+        />
+        <p className="mt-1 text-xs text-slate-500">Format gambar (JPG, PNG, WEBP), maksimal 2 MB.</p>
+        {errors.cover_image && <p className="mt-1 text-xs text-red-600">{errors.cover_image[0]}</p>}
+        {previewUrl && (
+          <img
+            src={previewUrl}
+            alt="Preview cover buku"
+            className="mt-3 h-36 w-28 object-cover rounded-lg border border-slate-200"
+          />
+        )}
+      </div>
       <div className="flex justify-end gap-2 pt-2">
         {onCancel && (
           <button type="button" onClick={onCancel} className="px-4 py-2 rounded-lg border border-slate-300 text-sm">
             Batal
           </button>
         )}
-        <button type="submit" className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium">
-          Simpan
+        <button
+          type="submit"
+          disabled={submitting}
+          className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium disabled:opacity-50"
+        >
+          {submitting ? 'Menyimpan...' : 'Simpan'}
         </button>
       </div>
     </form>
