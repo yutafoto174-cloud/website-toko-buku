@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "./variables.css";
 
+/* Cegah scroll horizontal berlebih pada layar mobile */
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--color-bg);
