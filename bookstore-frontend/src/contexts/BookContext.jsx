@@ -1,58 +1,111 @@
-import { createContext, useContext, useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { createContext, useState } from 'react';
+
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
+
 import bookService from '../services/bookService';
 import categoryService from '../services/categoryService';
 
-const BookContext = createContext(null);
+/**
+ * Context global untuk katalog buku, kategori, filter/paginasi, dan mutasi CRUD buku.
+ * Terhubung ke bookService & categoryService; diakses lewat hook useBookContext.
+ * (Dipasang di main.jsx)
+ */
+export const BookContext = createContext(null);
 
+/**
+ * Provider data buku dan kategori berbasis React Query.
+ */
 export function BookProvider({ children }) {
   const queryClient = useQueryClient();
+
+  // State parameter filter, pencarian, dan halaman katalog buku
   const [params, setParams] = useState({});
 
+  // Query daftar buku berdasarkan params aktif
   const {
     data: booksResponse,
     isLoading,
     isError,
+    error: queryError,
     refetch,
   } = useQuery({
     queryKey: ['books', params],
     queryFn: () => bookService.getAll(params),
   });
 
-  const { data: categoriesResponse } = useQuery({
+  // Query daftar kategori buku (di-cache 5 menit karena jarang berubah)
+  const {
+    data: categoriesResponse,
+  } = useQuery({
     queryKey: ['categories'],
     queryFn: () => categoryService.getAll(),
+    staleTime: 5 * 60 * 1000,
   });
 
-  const books = Array.isArray(booksResponse) ? booksResponse : booksResponse?.data || [];
-  const meta = booksResponse?.meta || { current_page: 1, last_page: 1, total: books.length };
-  const categories = Array.isArray(categoriesResponse)
-    ? categoriesResponse
-    : categoriesResponse?.data || [];
+  // Menyesuaikan struktur respons buku
+  const responseData = booksResponse?.data ?? booksResponse;
 
-  const getBookById = async (id) => {
-    const res = await bookService.getById(id);
-    return res?.data || res;
+  const books = Array.isArray(responseData)
+    ? responseData
+    : [];
+
+  const meta = booksResponse?.meta || {
+    current_page: 1,
+    last_page: 1,
+    total: books.length,
   };
 
+  // Menyesuaikan struktur respons kategori
+  const categoriesData =
+    categoriesResponse?.data ?? categoriesResponse;
+
+  const categories = Array.isArray(categoriesData)
+    ? categoriesData
+    : [];
+
+  // Pesan error pengambilan buku
+  const error = isError
+    ? queryError?.response?.data?.message ||
+      queryError?.message ||
+      'Gagal mengambil data buku.'
+    : null;
+
+  // Mengambil detail buku
+  const getBookById = async (id) => {
+    const response = await bookService.getById(id);
+    return response?.data || response;
+  };
+
+  // Mutasi tambah buku baru lalu invalidate cache query books & admin-books
   const addBook = useMutation({
     mutationFn: (formData) => bookService.create(formData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['books'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-books'] });
     },
   });
 
+  // Mutasi perbarui buku lalu invalidate cache query books & admin-books
   const updateBook = useMutation({
-    mutationFn: ({ id, formData }) => bookService.update(id, formData),
+    mutationFn: ({ id, formData }) =>
+      bookService.update(id, formData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['books'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-books'] });
     },
   });
 
+  // Mutasi hapus buku lalu invalidate cache query books & admin-books
   const deleteBook = useMutation({
     mutationFn: (id) => bookService.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['books'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-books'] });
     },
   });
 
@@ -62,8 +115,10 @@ export function BookProvider({ children }) {
         books,
         meta,
         categories,
+        loading: isLoading,
         isLoading,
         isError,
+        error,
         params,
         setParams,
         refetch,
@@ -76,12 +131,4 @@ export function BookProvider({ children }) {
       {children}
     </BookContext.Provider>
   );
-}
-
-export function useBookContext() {
-  const context = useContext(BookContext);
-  if (!context) {
-    throw new Error('useBookContext harus digunakan di dalam BookProvider.');
-  }
-  return context;
 }

@@ -1,24 +1,43 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import bookService from '../../services/bookService';
 import toast from 'react-hot-toast';
-import { useBookContext } from '../../contexts/BookContext';
+import { useBookContext } from '../../hooks/useBookContext';
 import formatCurrency from '../../utils/formatCurrency';
 import Modal from '../../components/common/Modal';
 import Pagination from '../../components/common/Pagination';
 import BookForm from '../../components/admin/BookForm';
 import Loading from '../../components/common/Loading';
 
+/**
+ * Halaman manajemen buku admin (route "/admin/books").
+ * Mengambil daftar buku admin via React Query (bookService.getAllAdmin) dan mutasi CRUD via BookContext.
+ */
 export default function ManageBooks() {
   const {
-    books,
-    meta,
     categories,
-    isLoading,
-    isError,
-    setParams,
     addBook,
     updateBook,
     deleteBook,
   } = useBookContext();
+  const [params, setParams] = useState({});
+  // Query daftar buku khusus admin (termasuk filter pencarian, kategori, dan halaman)
+  const {
+    data: booksResponse,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ['admin-books', params],
+    queryFn: () => bookService.getAllAdmin(params),
+  });
+  const books = Array.isArray(booksResponse)
+    ? booksResponse
+    : booksResponse?.data || [];
+  const meta = booksResponse?.meta || {
+    current_page: 1,
+    last_page: 1,
+    total: books.length,
+  };
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [page, setPage] = useState(1);
@@ -26,6 +45,7 @@ export default function ManageBooks() {
   const [editing, setEditing] = useState(null);
   const [formErrors, setFormErrors] = useState({});
 
+  // Memperbarui parameter query untuk memicu fetch ulang daftar buku
   const applyFilters = (nextSearch, nextCategory, nextPage = 1) => {
     setPage(nextPage);
     setParams({
@@ -35,47 +55,53 @@ export default function ManageBooks() {
     });
   };
 
+  // Menjalankan pencarian berdasarkan kata kunci judul/penulis dari halaman 1
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     applyFilters(search, selectedCategory, 1);
   };
 
+  // Mengubah filter kategori dan memuat ulang tabel dari halaman 1
   const handleCategoryChange = (catId) => {
     setSelectedCategory(catId);
     applyFilters(search, catId, 1);
   };
 
+  // Menyimpan buku dengan feedback toast instan; refresh tabel ditangani otomatis oleh onSuccess BookContext
   const handleSave = async (formData) => {
     setFormErrors({});
+    const toastId = toast.loading(editing ? 'Menyimpan perubahan buku...' : 'Menambahkan buku...');
     try {
       if (editing) {
         await updateBook.mutateAsync({ id: editing.id, formData });
-        toast.success('Buku berhasil diperbarui!');
+        toast.success('Buku berhasil diperbarui!', { id: toastId });
       } else {
         await addBook.mutateAsync(formData);
-        toast.success('Buku berhasil disimpan!');
+        toast.success('Buku berhasil disimpan!', { id: toastId });
       }
       setModalOpen(false);
       setEditing(null);
     } catch (error) {
       if (error.response?.status === 422) {
         setFormErrors(error.response.data.errors || {});
-        toast.error('Periksa kembali data yang dimasukkan.');
+        toast.error('Periksa kembali data yang dimasukkan.', { id: toastId });
       } else {
-        toast.error('Gagal menyimpan buku.');
+        toast.error('Gagal menyimpan buku.', { id: toastId });
       }
     }
   };
 
+  // Menghapus buku setelah konfirmasi admin lalu menyegarkan daftar tabel di background
   const handleDelete = async (id) => {
     if (!window.confirm('Anda yakin ingin menghapus buku ini?')) {
       return;
     }
+    const toastId = toast.loading('Menghapus buku...');
     try {
       await deleteBook.mutateAsync(id);
-      toast.success('Buku berhasil dihapus!');
+      toast.success('Buku berhasil dihapus!', { id: toastId });
     } catch {
-      toast.error('Terjadi kesalahan saat menghapus buku.');
+      toast.error('Terjadi kesalahan saat menghapus buku.', { id: toastId });
     }
   };
 
@@ -232,3 +258,8 @@ export default function ManageBooks() {
     </div>
   );
 }
+
+/**ManageBooks.jsx adalah halaman admin untuk menampilkan daftar buku, menambah buku baru, mengedit buku, dan menghapus buku. Data buku diambil dari API backend melalui bookService.getAllAdmin() dengan dukungan filter pencarian, kategori, dan paginasi. Mutasi CRUD buku dilakukan melalui BookContext (addBook, updateBook, deleteBook).*/
+
+/**ManageBooks.jsx menggunakan React Query untuk mengambil data buku admin, menampilkan tabel daftar buku, dan menyediakan form modal untuk tambah/edit buku. Paginasi dan filter kategori juga didukung. Error handling dan feedback pengguna dilakukan melalui toast notifications.*/
+
