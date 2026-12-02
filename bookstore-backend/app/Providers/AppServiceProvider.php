@@ -22,3 +22,4 @@ class AppServiceProvider extends ServiceProvider
         //
     }
 }
+//app provider ini adalah tempat kita bisa mendaftarkan layanan atau melakukan konfigurasi tambahan untuk aplikasi Laravel kita. Misalnya, kita bisa menambahkan binding ke container, mengatur format tanggal global, atau menambahkan macro ke koleksi.

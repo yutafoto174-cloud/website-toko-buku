@@ -8,10 +8,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * Model pesanan pelanggan (tabel `orders`).
+ */
 class Order extends Model
 {
     use HasFactory;
 
+    // Kolom yang boleh diisi secara massal.
     protected $fillable = [
         'user_id',
         'address_id',
@@ -30,6 +34,9 @@ class Order extends Model
         'notes',
     ];
 
+    /**
+     * Konversi tipe atribut nominal biaya menjadi desimal 2 angka.
+     */
     protected function casts(): array
     {
         return [
@@ -39,21 +46,33 @@ class Order extends Model
         ];
     }
 
+    /**
+     * Relasi belongsTo ke pengguna pemesan (User).
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Relasi belongsTo ke alamat tersimpan yang dipilih (Address).
+     */
     public function address(): BelongsTo
     {
         return $this->belongsTo(Address::class);
     }
 
+    /**
+     * Relasi hasMany ke rincian buku yang dipesan (OrderItem).
+     */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
+    /**
+     * Relasi hasOne ke data pembayaran pesanan (Payment).
+     */
     public function payment(): HasOne
     {
         return $this->hasOne(Payment::class);

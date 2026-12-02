@@ -5,8 +5,14 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * Transformasi model Book menjadi response JSON untuk API katalog dan detail buku.
+ */
 class BookResource extends JsonResource
 {
+    /**
+     * Format data buku termasuk relasi kategori dan URL cover dari storage publik.
+     */
     public function toArray(Request $request): array
     {
         return [

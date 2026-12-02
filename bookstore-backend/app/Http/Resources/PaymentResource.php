@@ -5,8 +5,14 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * Transformasi model Payment menjadi response JSON untuk API pembayaran.
+ */
 class PaymentResource extends JsonResource
 {
+    /**
+     * Format data pembayaran termasuk URL bukti transfer dari storage publik.
+     */
     public function toArray(Request $request): array
     {
         return [

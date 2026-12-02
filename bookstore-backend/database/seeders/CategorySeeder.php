@@ -5,8 +5,14 @@ namespace Database\Seeders;
 use App\Models\Category;
 use Illuminate\Database\Seeder;
 
+/**
+ * Seeder daftar kategori buku awal.
+ */
 class CategorySeeder extends Seeder
 {
+    /**
+     * Tambahkan kategori default jika belum ada di database.
+     */
     public function run(): void
     {
         $categories = [

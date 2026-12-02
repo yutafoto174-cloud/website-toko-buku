@@ -12,8 +12,15 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Controller untuk autentikasi pengguna (register, login, logout, dan profil aktif).
+ * Terhubung ke rute /api/auth/* di routes/api.php dan model User.
+ */
 class AuthController extends Controller
 {
+    /**
+     * Mendaftarkan akun pelanggan baru dan langsung mengembalikan token API.
+     */
     public function register(RegisterRequest $request): JsonResponse
     {
         $plainToken = Str::random(60);
@@ -24,6 +31,7 @@ class AuthController extends Controller
             'password' => $request->string('password'),
             'phone' => $request->input('phone'),
             'role' => 'customer',
+            // Simpan hash sha256 di DB agar token asli tidak terekspos jika DB bocor
             'api_token' => hash('sha256', $plainToken),
         ]);
 
@@ -34,6 +42,9 @@ class AuthController extends Controller
         ], Response::HTTP_CREATED);
     }
 
+    /**
+     * Memverifikasi kredensial email & password, lalu menerbitkan token API baru.
+     */
     public function login(LoginRequest $request): JsonResponse
     {
         $user = User::query()->where('email', $request->string('email'))->first();
@@ -45,6 +56,7 @@ class AuthController extends Controller
         }
 
         $plainToken = Str::random(60);
+        // Perbarui api_token dengan hash sha256 dari token acak terbaru
         $user->update(['api_token' => hash('sha256', $plainToken)]);
 
         return response()->json([
@@ -54,6 +66,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Menghapus api_token user saat ini sehingga sesi token tidak berlaku lagi.
+     */
     public function logout(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -66,6 +81,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Mengembalikan data user yang sedang terautentikasi via token.
+     */
     public function me(Request $request): JsonResponse
     {
         return response()->json([

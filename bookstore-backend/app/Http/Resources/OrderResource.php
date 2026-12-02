@@ -5,8 +5,14 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * Transformasi model Order menjadi response JSON untuk API pesanan pelanggan & admin.
+ */
 class OrderResource extends JsonResource
 {
+    /**
+     * Format data pesanan beserta relasi user, items, dan payment jika dimuat.
+     */
     public function toArray(Request $request): array
     {
         return [

@@ -5,6 +5,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi tabel `addresses` untuk menyimpan alamat pengiriman milik pengguna.
+ */
 return new class extends Migration
 {
     public function up(): void
@@ -12,6 +15,7 @@ return new class extends Migration
         Schema::create('addresses', function (Blueprint $table) {
             $table->id();
 
+            // FK ke `users`; alamat ikut terhapus jika user dihapus.
             $table->foreignId('user_id')
                 ->constrained('users')
                 ->cascadeOnDelete();

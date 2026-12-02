@@ -8,12 +8,17 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * Factory untuk menghasilkan data dummy model User saat testing/seeding.
+ *
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
     protected static ?string $password;
 
+    /**
+     * Definisi atribut default pengguna dengan peran `customer`.
+     */
     public function definition(): array
     {
         return [
@@ -27,11 +32,17 @@ class UserFactory extends Factory
         ];
     }
 
+    /**
+     * State factory untuk membuat pengguna dengan peran `admin`.
+     */
     public function admin(): static
     {
         return $this->state(fn () => ['role' => 'admin']);
     }
 
+    /**
+     * State factory untuk membuat pengguna dengan email belum terverifikasi.
+     */
     public function unverified(): static
     {
         return $this->state(fn () => ['email_verified_at' => null]);

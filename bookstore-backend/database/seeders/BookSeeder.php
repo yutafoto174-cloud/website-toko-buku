@@ -6,8 +6,14 @@ use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Database\Seeder;
 
+/**
+ * Seeder data buku contoh untuk katalog awal. untuk mengisi data awal ke database secara otomatis.
+ */
 class BookSeeder extends Seeder
 {
+    /**
+     * Tambahkan buku contoh dan hubungkan dengan kategori terkait.
+     */
     public function run(): void
     {
         $tech = Category::query()->where('name', 'Teknologi')->first();

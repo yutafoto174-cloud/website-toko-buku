@@ -7,10 +7,15 @@ use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Factory untuk menghasilkan data dummy model Book saat testing/seeding.
+ *
  * @extends Factory<Book>
  */
 class BookFactory extends Factory
 {
+    /**
+     * Definisi atribut default buku dummy (otomatis buat kategori 'Umum' jika kosong).
+     */
     public function definition(): array
     {
         return [

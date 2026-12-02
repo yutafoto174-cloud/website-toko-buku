@@ -11,10 +11,17 @@ use Illuminate\Http\Request;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Controller untuk penyesuaian stok buku secara langsung oleh admin.
+ * Terhubung ke PATCH /api/books/{book}/stock dan mendelegasikan mutasi stok ke StockService.
+ */
 class StockController extends Controller
 {
     public function __construct(protected StockService $stockService) {}
 
+    /**
+     * Menyesuaikan jumlah stok absolut buku dan mencatat riwayat mutasi stok (admin).
+     */
     public function update(Request $request, Book $book): BookResource|JsonResponse
     {
         $validated = $request->validate([

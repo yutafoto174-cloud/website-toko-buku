@@ -9,8 +9,15 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Controller untuk melihat dan memperbarui profil serta password pengguna yang sedang login.
+ * Terhubung ke rute /api/profile* di routes/api.php dan model User.
+ */
 class ProfileController extends Controller
 {
+    /**
+     * Mengambil data profil user beserta daftar alamat tersimpan.
+     */
     public function show(Request $request): JsonResponse
     {
         return response()->json([
@@ -18,6 +25,9 @@ class ProfileController extends Controller
         ]);
     }
 
+    /**
+     * Memperbarui nama, email (unik kecuali milik sendiri), dan nomor telepon user.
+     */
     public function update(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -36,6 +46,9 @@ class ProfileController extends Controller
         ]);
     }
 
+    /**
+     * Mengubah password user setelah memverifikasi password saat ini.
+     */
     public function updatePassword(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -44,6 +57,7 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+        // Pastikan password lama cocok sebelum menyimpan password baru
         if (! Hash::check($validated['current_password'], $user->password)) {
             return response()->json([
                 'message' => 'Password saat ini tidak sesuai.',

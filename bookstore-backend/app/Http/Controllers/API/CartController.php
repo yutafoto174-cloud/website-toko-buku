@@ -9,10 +9,17 @@ use Illuminate\Http\Request;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Controller untuk mengelola keranjang belanja pelanggan.
+ * Terhubung ke rute /api/cart* di routes/api.php dan mendelegasikan logika ke CartService.
+ */
 class CartController extends Controller
 {
     public function __construct(protected CartService $cartService) {}
 
+    /**
+     * Menampilkan daftar item di keranjang belanja user yang sedang login.
+     */
     public function index(Request $request): JsonResponse
     {
         $cart = $this->cartService->getCartWithItems($request->user());
@@ -22,6 +29,9 @@ class CartController extends Controller
         ]);
     }
 
+    /**
+     * Menambahkan buku ke keranjang atau menambah jumlah jika buku sudah ada.
+     */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -45,6 +55,9 @@ class CartController extends Controller
         }
     }
 
+    /**
+     * Memperbarui jumlah (quantity) item tertentu di keranjang belanja.
+     */
     public function update(Request $request, int $itemId): JsonResponse
     {
         $validated = $request->validate([
@@ -67,6 +80,9 @@ class CartController extends Controller
         }
     }
 
+    /**
+     * Menghapus satu item dari keranjang belanja berdasarkan ID item.
+     */
     public function destroy(Request $request, int $itemId): JsonResponse
     {
         $this->cartService->removeItem($request->user(), $itemId);
@@ -76,6 +92,9 @@ class CartController extends Controller
         ]);
     }
 
+    /**
+     * Mengosongkan seluruh isi keranjang belanja user saat ini.
+     */
     public function clear(Request $request): JsonResponse
     {
         $this->cartService->clearCart($request->user());

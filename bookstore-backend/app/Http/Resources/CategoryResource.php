@@ -5,8 +5,14 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * Transformasi model Category menjadi response JSON untuk API kategori.
+ */
 class CategoryResource extends JsonResource
 {
+    /**
+     * Format data kategori untuk response API.
+     */
     public function toArray(Request $request): array
     {
         return [

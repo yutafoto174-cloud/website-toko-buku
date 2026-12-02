@@ -5,6 +5,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi tabel `payments` untuk catatan pembayaran dan verifikasi admin.
+ */
 return new class extends Migration
 {
     public function up(): void
@@ -12,6 +15,7 @@ return new class extends Migration
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
 
+            // FK ke `orders`; data pembayaran terhapus jika pesanan dihapus.
             $table->foreignId('order_id')
                 ->constrained('orders')
                 ->cascadeOnDelete();
@@ -23,6 +27,7 @@ return new class extends Migration
             $table->string('status', 30)
                 ->default('menunggu_verifikasi');
 
+            // FK ke `users` (admin yang memverifikasi); menjadi null jika akun admin dihapus.
             $table->foreignId('verified_by')
                 ->nullable()
                 ->constrained('users')
