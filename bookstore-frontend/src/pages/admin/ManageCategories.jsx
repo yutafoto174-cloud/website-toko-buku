@@ -1,13 +1,21 @@
 import { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import categoryService from '../../services/categoryService';
 import Modal from '../../components/common/Modal';
 import CategoryForm from '../../components/admin/CategoryForm';
 
+/**
+ * Halaman manajemen kategori buku admin (route "/admin/categories").
+ * Mengelola CRUD kategori secara langsung melalui categoryService.
+ */
 export default function ManageCategories() {
+  const queryClient = useQueryClient();
   const [categories, setCategories] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
+  // Memuat ulang seluruh daftar kategori dari API
   const load = () => {
     categoryService
       .getAll()
@@ -19,20 +27,40 @@ export default function ManageCategories() {
     load();
   }, []);
 
+  // Menyimpan kategori baru atau memperbarui kategori terpilih dengan feedback langsung
   const handleSave = async (form) => {
-    if (editing) {
-      await categoryService.update(editing.id, form);
-    } else {
-      await categoryService.create(form);
+    const toastId = toast.loading(editing ? 'Memperbarui kategori...' : 'Menambahkan kategori...');
+    try {
+      if (editing) {
+        await categoryService.update(editing.id, form);
+        toast.success('Kategori berhasil diperbarui!', { id: toastId });
+      } else {
+        await categoryService.create(form);
+        toast.success('Kategori berhasil ditambahkan!', { id: toastId });
+      }
+      setModalOpen(false);
+      setEditing(null);
+      load();
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Gagal menyimpan kategori.', { id: toastId });
     }
-    setModalOpen(false);
-    setEditing(null);
-    load();
   };
 
+  // Menghapus kategori berdasarkan id dengan konfirmasi dan penanganan error (misal 409 Conflict)
   const handleDelete = async (id) => {
-    await categoryService.remove(id);
-    load();
+    if (!window.confirm('Anda yakin ingin menghapus kategori ini?')) {
+      return;
+    }
+    const toastId = toast.loading('Menghapus kategori...');
+    try {
+      await categoryService.remove(id);
+      toast.success('Kategori berhasil dihapus!', { id: toastId });
+      load();
+      queryClient.invalidateQueries({ queryKey: ['categories'] });
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Gagal menghapus kategori.', { id: toastId });
+    }
   };
 
   return (
@@ -95,3 +123,8 @@ export default function ManageCategories() {
     </div>
   );
 }
+
+
+/**ManageCategories.jsx adalah halaman admin untuk menampilkan daftar kategori buku, menambah kategori baru, mengedit kategori, dan menghapus kategori. Data kategori diambil dari API backend melalui categoryService.getAll(). Mutasi CRUD kategori dilakukan langsung melalui categoryService (create, update, remove).*/
+
+/**ManageCategories.jsx menggunakan React state untuk menyimpan daftar kategori, modal terbuka/tutup, dan kategori yang sedang diedit. Error handling dan feedback pengguna dilakukan melalui toast notifications. Modal form untuk tambah/edit kategori menggunakan komponen CategoryForm.*/
