@@ -1,13 +1,26 @@
 import { Link } from 'react-router-dom';
 import formatCurrency from '../../utils/formatCurrency';
+import { createBookSlug } from '../../utils/slugify';
 
+/**
+ * Kartu ringkas satu buku pada grid katalog dan beranda.
+ * Menggunakan createBookSlug agar URL detail buku user-friendly (/books/1-clean-code).
+ * @param {object} book - Objek data buku.
+ * @param {Function} [onAddToCart] - Callback opsional untuk menambah buku ke keranjang.
+ */
 export default function BookCard({ book, onAddToCart }) {
+  // Bentuk slug URL buku agar deskriptif sekaligus tetap membawa ID untuk fetch API
+  const bookUrl = `/books/${createBookSlug(book)}`;
+
   return (
     <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col hover:shadow-md transition">
-      <Link to={`/books/${book.id}`} className="block aspect-[3/4] bg-slate-100 overflow-hidden">
+      <Link to={bookUrl} className="block aspect-[3/4] bg-slate-100 overflow-hidden">
+        {/* Lazy loading agar gambar di luar layar tidak memperlambat loading awal */}
         <img
           src={book.cover_url || '/images/default-book.png'}
           alt={book.title}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
       </Link>
@@ -15,7 +28,7 @@ export default function BookCard({ book, onAddToCart }) {
         <span className="text-xs text-blue-600 font-medium mb-1">
           {book.category?.name || 'Umum'}
         </span>
-        <Link to={`/books/${book.id}`} className="font-semibold text-slate-800 hover:text-blue-600 line-clamp-2">
+        <Link to={bookUrl} className="font-semibold text-slate-800 hover:text-blue-600 line-clamp-2">
           {book.title}
         </Link>
         <p className="text-xs text-slate-500 mt-1">{book.author}</p>

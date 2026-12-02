@@ -10,6 +10,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import Home from './pages/public/Home';
 import Catalog from './pages/public/Catalog';
 import BookDetail from './pages/public/BookDetail';
+import NotFound from './pages/public/NotFound';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 
@@ -29,6 +30,10 @@ import ManageOrders from './pages/admin/ManageOrders';
 import VerifyPayments from './pages/admin/VerifyPayments';
 import SalesReport from './pages/admin/SalesReport';
 
+/**
+ * Komponen root aplikasi yang mengatur routing publik, pelanggan, dan admin.
+ * Membungkus rute dengan AuthProvider, CartProvider, serta ProtectedRoute untuk otorisasi peran.
+ */
 export default function App() {
   return (
     <AuthProvider>
@@ -38,10 +43,13 @@ export default function App() {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/catalog" element={<Catalog />} />
-              <Route path="/books/:id" element={<BookDetail />} />
+              {/* Menggunakan parameter :slug agar URL detail buku deskriptif (/books/1-clean-code) */}
+              <Route path="/books/:slug" element={<BookDetail />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              {/* Halaman fallback 404 jika pengguna membuka URL yang tidak terdaftar */}
+              <Route path="*" element={<NotFound />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={['customer', 'admin']} />}>
@@ -72,3 +80,6 @@ export default function App() {
     </AuthProvider>
   );
 }
+
+
+/**App.jsx adalah komponen root aplikasi React yang mengatur routing untuk halaman publik, pelanggan, dan admin. Menggunakan React Router v6 untuk mendefinisikan rute dan melindungi rute tertentu dengan ProtectedRoute berdasarkan peran pengguna (customer atau admin). Membungkus seluruh aplikasi dengan AuthProvider untuk manajemen autentikasi dan CartProvider untuk manajemen keranjang belanja.*/
