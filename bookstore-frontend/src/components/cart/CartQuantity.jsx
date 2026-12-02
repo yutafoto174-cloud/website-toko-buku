@@ -1,3 +1,9 @@
+/**
+ * Kontrol tombol tambah/kurang jumlah item keranjang dengan batas minimum 1 dan maksimum stok.
+ * @param {number} quantity - Jumlah saat ini.
+ * @param {number} [max=99] - Batas maksimum stok buku.
+ * @param {Function} onChange - Callback saat jumlah berubah.
+ */
 export default function CartQuantity({ quantity = 1, max = 99, onChange }) {
   return (
     <div className="inline-flex items-center border border-slate-300 rounded-lg overflow-hidden">

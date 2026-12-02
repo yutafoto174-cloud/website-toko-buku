@@ -5,10 +5,15 @@ import formatCurrency from '../../utils/formatCurrency';
 import formatDate from '../../utils/formatDate';
 import Loading from '../../components/common/Loading';
 
+/**
+ * Halaman daftar riwayat pesanan pelanggan (route "/customer/orders").
+ * Mengambil data pesanan milik user aktif melalui orderService.getMyOrders.
+ */
 export default function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Ambil daftar pesanan user dari API saat komponen dimount
   useEffect(() => {
     orderService
       .getMyOrders()

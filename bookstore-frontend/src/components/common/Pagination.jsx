@@ -1,3 +1,9 @@
+/**
+ * Komponen navigasi halaman (paginasi) untuk daftar buku maupun tabel admin.
+ * @param {number} currentPage - Halaman aktif saat ini.
+ * @param {number} totalPages - Total seluruh halaman.
+ * @param {Function} onPageChange - Callback saat tombol halaman dipilih.
+ */
 export default function Pagination({ currentPage = 1, totalPages = 1, onPageChange }) {
   if (totalPages <= 1) return null;
 

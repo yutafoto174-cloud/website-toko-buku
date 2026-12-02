@@ -1,5 +1,9 @@
 import api from './api';
 
+/**
+ * Service API untuk manajemen kategori buku (/categories).
+ * Digunakan oleh BookContext dan halaman ManageCategories.
+ */
 const categoryService = {
   async getAll() {
     const { data } = await api.get('/categories');

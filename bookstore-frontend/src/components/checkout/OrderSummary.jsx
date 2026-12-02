@@ -1,5 +1,11 @@
 import formatCurrency from '../../utils/formatCurrency';
 
+/**
+ * Ringkasan daftar buku, ongkos kirim, dan total bayar pada halaman Checkout.
+ * @param {Array} items - Daftar item dari CartContext.
+ * @param {number} totalPrice - Subtotal harga item.
+ * @param {number} [shippingCost=0] - Biaya ongkos kirim.
+ */
 export default function OrderSummary({ items = [], totalPrice = 0, shippingCost = 0 }) {
   return (
     <div className="bg-slate-50 rounded-xl border border-slate-200 p-5">

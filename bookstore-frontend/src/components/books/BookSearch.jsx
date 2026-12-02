@@ -1,3 +1,9 @@
+/**
+ * Form pencarian buku berdasarkan judul atau penulis pada halaman Catalog.
+ * @param {string} value - Kata kunci pencarian saat ini.
+ * @param {Function} onChange - Callback perubahan input teks.
+ * @param {Function} [onSubmit] - Callback saat form disubmit.
+ */
 export default function BookSearch({ value = '', onChange, onSubmit }) {
   const handleSubmit = (e) => {
     e.preventDefault();

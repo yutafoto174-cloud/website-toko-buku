@@ -1,3 +1,6 @@
+/**
+ * Komponen footer global yang ditampilkan di bagian bawah PublicLayout dan CustomerLayout.
+ */
 export default function Footer() {
   return (
     <footer className="bg-slate-900 text-slate-300 py-8 mt-auto">

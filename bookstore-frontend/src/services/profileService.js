@@ -1,5 +1,9 @@
 import api from './api';
 
+/**
+ * Service API untuk melihat/memperbarui profil dan mengganti kata sandi (/profile).
+ * Digunakan oleh halaman Profile.
+ */
 const profileService = {
   async getProfile() {
     const { data } = await api.get('/profile');

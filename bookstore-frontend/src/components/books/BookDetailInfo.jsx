@@ -1,5 +1,10 @@
 import formatCurrency from '../../utils/formatCurrency';
 
+/**
+ * Tampilan informasi lengkap buku pada halaman BookDetail (cover, penulis, harga, stok, sinopsis).
+ * @param {object} book - Data detail buku.
+ * @param {Function} [onAddToCart] - Callback tambah ke keranjang.
+ */
 export default function BookDetailInfo({ book, onAddToCart }) {
   if (!book) return null;
 

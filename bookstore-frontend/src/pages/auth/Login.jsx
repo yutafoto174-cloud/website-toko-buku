@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
 
+/**
+ * Halaman login pengguna (route "/login").
+ * Mengautentikasi kredensial via AuthContext (useAuth) dan mengarahkan sesuai role.
+ */
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -10,6 +14,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Mengirim kredensial login ke AuthContext lalu redirect ke /admin atau /customer
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -68,3 +73,8 @@ export default function Login() {
     </div>
   );
 }
+
+
+/**Login.jsx adalah halaman login pengguna. Menggunakan useAuth untuk mengautentikasi kredensial email dan password. Jika berhasil, diarahkan ke /admin atau /customer sesuai role. Jika gagal, menampilkan pesan error. Form login memiliki state untuk email, password, error, dan submitting.*/
+
+/**Login.jsx menggunakan React Router untuk navigasi setelah login, dan menampilkan link ke halaman register jika pengguna belum memiliki akun. Form login memiliki validasi sederhana (required) dan menonaktifkan tombol submit saat sedang memproses login.*/

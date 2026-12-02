@@ -1,5 +1,8 @@
 import axios from 'axios';
 
+/**
+ * Instance Axios terpusat untuk komunikasi dengan API backend Laravel.
+ */
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api',
   headers: {
@@ -8,6 +11,7 @@ const api = axios.create({
   },
 });
 
+// Sisipkan token Bearer dari localStorage pada setiap request keluar
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -16,6 +20,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Hapus sesi lokal otomatis jika server merespons 401 Unauthorized
 api.interceptors.response.use(
   (response) => response,
   (error) => {

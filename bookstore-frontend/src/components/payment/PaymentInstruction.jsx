@@ -14,6 +14,13 @@ const BANK_DETAILS = {
   },
 };
 
+/**
+ * Menampilkan instruksi pembayaran (QRIS atau nomor rekening bank) beserta tombol salin rekening.
+ * Digunakan pada halaman Payment.
+ * @param {string} method - Metode pembayaran terpilih ('bca', 'mandiri', atau 'qris').
+ * @param {number} [totalAmount] - Total tagihan yang harus dibayar.
+ * @param {string} [orderNumber] - Nomor referensi pesanan.
+ */
 export default function PaymentInstruction({ method, totalAmount, orderNumber }) {
   const bankInfo = BANK_DETAILS[method];
 

@@ -1,8 +1,13 @@
 import { useState } from 'react';
 
+/**
+ * Form pembaruan jumlah stok buku (digunakan oleh halaman ManageStock).
+ * Menerima objek book dan mengirim (book.id, stock) ke callback onSubmit.
+ */
 export default function StockForm({ book, onSubmit, onCancel }) {
   const [stock, setStock] = useState(book?.stock ?? 0);
 
+  // Mengirim ID buku dan nilai stok numerik terbaru ke halaman parent
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit(book.id, Number(stock));

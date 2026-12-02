@@ -1,8 +1,16 @@
 import api from './api';
 
+/**
+ * Service API untuk manajemen katalog buku publik & admin (CRUD, detail, dan stok).
+ * Digunakan oleh BookContext serta halaman katalog/admin buku.
+ */
 const bookService = {
   async getAll(params = {}) {
     const { data } = await api.get('/books', { params });
+    return data;
+  },
+  async getAllAdmin(params = {}) {
+    const { data } = await api.get('/admin/books', { params });
     return data;
   },
   async getById(id) {
@@ -16,6 +24,7 @@ const bookService = {
   },
   async update(id, payload) {
     if (payload instanceof FormData) {
+      // Gunakan method spoofing _method=PUT agar Laravel dapat memproses upload file FormData
       if (!payload.has('_method')) {
         payload.append('_method', 'PUT');
       }
@@ -38,3 +47,7 @@ const bookService = {
 };
 
 export default bookService;
+
+/**Folder src/services/ di frontend berfungsi sebagai kumpulan fungsi penghubung ke API Laravel (jembatan komunikasi antara React dan backend).*/
+
+/**bookService.js adalah service API untuk manajemen katalog buku publik & admin (CRUD, detail, dan stok). Digunakan oleh BookContext serta halaman katalog/admin buku. Menggunakan instance Axios terpusat (api.js) untuk komunikasi dengan backend Laravel.*/

@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
 
+/**
+ * Halaman pendaftaran akun baru (route "/register").
+ * Memvalidasi kecocokan password di client lalu mendaftarkan user via AuthContext (useAuth).
+ */
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -11,6 +15,7 @@ export default function Register() {
 
   const handleChange = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
+  // Memvalidasi konfirmasi password, memanggil register API, lalu mengarahkan ke /login
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -93,3 +98,5 @@ export default function Register() {
     </div>
   );
 }
+
+/**Register.jsx adalah halaman pendaftaran akun baru. Menggunakan useAuth untuk mendaftarkan user baru dengan nama, email, password, dan konfirmasi password. Jika berhasil, diarahkan ke /login. Jika gagal, menampilkan pesan error. Form pendaftaran memiliki state untuk input form, error, dan submitting. Validasi konfirmasi password dilakukan di client sebelum memanggil API register.*/ 

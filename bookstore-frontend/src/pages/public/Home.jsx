@@ -4,6 +4,10 @@ import useCart from '../../hooks/useCart';
 import BookGrid from '../../components/books/BookGrid';
 import Loading from '../../components/common/Loading';
 
+/**
+ * Halaman beranda publik (route "/").
+ * Mengambil 8 buku terbaru via hook useBooks dan menghubungkan aksi tambah keranjang ke CartContext.
+ */
 export default function Home() {
   const { books, loading } = useBooks({ limit: 8 });
   const { addToCart } = useCart();
@@ -18,7 +22,7 @@ export default function Home() {
         />
         <div className="relative z-10 max-w-xl space-y-4">
           <h1 className="text-3xl md:text-4xl font-bold">
-            Temukan Buku Favoritmu di Toko Buku Online
+            Temukan Buku Favoritmu di PustakaKu
           </h1>
           <p className="text-slate-200 text-sm md:text-base">
             Koleksi buku terlengkap mulai dari fiksi, teknologi, bisnis, hingga pendidikan dengan harga terbaik.

@@ -1,6 +1,12 @@
 import { Link } from 'react-router-dom';
 import formatCurrency from '../../utils/formatCurrency';
 
+/**
+ * Kartu ringkasan total belanja di halaman Cart dengan tombol lanjut ke /customer/checkout.
+ * @param {number} totalItems - Total jumlah buku.
+ * @param {number} totalPrice - Subtotal harga buku.
+ * @param {number} [shippingCost=0] - Biaya pengiriman.
+ */
 export default function CartSummary({ totalItems = 0, totalPrice = 0, shippingCost = 0 }) {
   const grandTotal = totalPrice + shippingCost;
 

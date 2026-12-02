@@ -3,7 +3,12 @@ import PaymentStatus from '../payment/PaymentStatus';
 import Modal from '../common/Modal';
 import formatCurrency from '../../utils/formatCurrency';
 
+/**
+ * Daftar kartu pembayaran menunggu verifikasi admin (digunakan oleh VerifyPayments).
+ * Mendukung preview bukti transfer dalam Modal dan memanggil onVerify(id, status).
+ */
 export default function PaymentVerification({ payments = [], onVerify }) {
+  // Menyimpan data pembayaran yang bukti transfernya sedang diperbesar di Modal
   const [selectedProof, setSelectedProof] = useState(null);
 
   if (payments.length === 0) {

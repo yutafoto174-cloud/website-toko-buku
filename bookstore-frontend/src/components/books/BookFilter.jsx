@@ -1,3 +1,9 @@
+/**
+ * Tombol filter kategori buku pada halaman Catalog.
+ * @param {Array} categories - Daftar kategori dari BookContext.
+ * @param {string|number} selectedCategory - ID kategori yang sedang aktif.
+ * @param {Function} onSelectCategory - Callback saat kategori dipilih.
+ */
 export default function BookFilter({ categories = [], selectedCategory = '', onSelectCategory }) {
   return (
     <div className="flex flex-wrap items-center gap-2">

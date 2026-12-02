@@ -4,11 +4,16 @@ import useAuth from '../../hooks/useAuth';
 import dashboardService from '../../services/dashboardService';
 import Loading from '../../components/common/Loading';
 
+/**
+ * Halaman ringkasan akun pelanggan (route "/customer").
+ * Mengambil data user dari AuthContext dan statistik pesanan dari dashboardService.getCustomerSummary.
+ */
 export default function CustomerDashboard() {
   const { user } = useAuth();
   const [summary, setSummary] = useState({ total_orders: 0, pending_payments: 0 });
   const [loading, setLoading] = useState(true);
 
+  // Memuat ringkasan jumlah pesanan & tagihan tertunda saat halaman dibuka
   useEffect(() => {
     dashboardService
       .getCustomerSummary()

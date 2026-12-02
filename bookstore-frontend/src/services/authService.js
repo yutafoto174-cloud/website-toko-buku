@@ -1,5 +1,9 @@
 import api from './api';
 
+/**
+ * Service API untuk autentikasi pengguna (login, register, logout, dan cek profil /auth/me).
+ * Digunakan oleh AuthContext dan halaman Login/Register.
+ */
 const authService = {
   async login(credentials) {
     const { data } = await api.post('/auth/login', credentials);

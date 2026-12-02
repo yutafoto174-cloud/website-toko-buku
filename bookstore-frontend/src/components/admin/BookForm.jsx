@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 
+/**
+ * Form tambah/ubah data buku (digunakan oleh halaman ManageBooks).
+ * Menerima initialData, daftar categories, error validasi API, dan callback onSubmit/onCancel.
+ */
 export default function BookForm({ initialData = {}, categories = [], errors = {}, submitting = false, onSubmit, onCancel }) {
+  // State input teks/angka buku, diisi nilai awal saat mode edit
   const [form, setForm] = useState({
     title: initialData.title || '',
     author: initialData.author || '',
@@ -12,6 +17,7 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
   const [coverFile, setCoverFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(initialData.cover_url || '');
 
+  // Bersihkan object URL preview lokal agar tidak terjadi memory leak
   useEffect(() => {
     return () => {
       if (previewUrl && previewUrl.startsWith('blob:')) {
@@ -20,10 +26,12 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
     };
   }, [previewUrl]);
 
+  // Memperbarui field tertentu pada state form saat input berubah
   const handleChange = (field) => (e) => {
     setForm({ ...form, [field]: e.target.value });
   };
 
+  // Menyimpan file cover terpilih dan membuat URL preview sementara
   const handleFileChange = (e) => {
     const file = e.target.files?.[0] || null;
     setCoverFile(file);
@@ -34,6 +42,7 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
     }
   };
 
+  // Membungkus seluruh field ke FormData (multipart) lalu meneruskan ke parent onSubmit
   const handleSubmit = (e) => {
     e.preventDefault();
     const formData = new FormData();

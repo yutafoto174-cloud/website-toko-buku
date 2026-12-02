@@ -1,4 +1,10 @@
 
+/**
+ * Komponen dialog modal reusable dengan overlay dan tombol tutup.
+ * @param {boolean} isOpen - Menentukan visibilitas modal.
+ * @param {string} title - Judul header modal.
+ * @param {Function} onClose - Callback saat tombol tutup diklik.
+ */
 export default function Modal({ isOpen, title, onClose, children }) {
   if (!isOpen) return null;
 

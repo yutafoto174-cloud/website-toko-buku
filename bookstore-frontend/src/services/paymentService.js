@@ -1,5 +1,9 @@
 import api from './api';
 
+/**
+ * Service API untuk metode pembayaran, unggah bukti bayar, dan verifikasi pembayaran admin.
+ * Digunakan oleh halaman Payment, Checkout, dan VerifyPayments.
+ */
 const paymentService = {
   async getMethods() {
     const { data } = await api.get('/payments/methods');

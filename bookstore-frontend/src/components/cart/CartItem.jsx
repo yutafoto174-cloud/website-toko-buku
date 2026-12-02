@@ -1,6 +1,12 @@
 import formatCurrency from '../../utils/formatCurrency';
 import CartQuantity from './CartQuantity';
 
+/**
+ * Baris satu item buku di halaman Cart (cover, harga, pengubah jumlah, subtotal, dan tombol hapus).
+ * @param {object} item - Data item keranjang dari CartContext.
+ * @param {Function} onUpdateQuantity - Callback ubah jumlah item.
+ * @param {Function} onRemove - Callback hapus item dari keranjang.
+ */
 export default function CartItem({ item, onUpdateQuantity, onRemove }) {
   const book = item.book || item;
   const price = item.price ?? book.price ?? 0;

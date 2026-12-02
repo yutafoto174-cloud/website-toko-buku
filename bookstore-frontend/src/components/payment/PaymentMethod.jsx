@@ -4,6 +4,12 @@ const defaultMethods = [
   { id: 'qris', name: 'QRIS', account: 'Scan QRIS pada halaman pembayaran' },
 ];
 
+/**
+ * Pilihan metode pembayaran (radio button BCA, Mandiri, atau QRIS) pada halaman Checkout/Payment.
+ * @param {Array} [methods=defaultMethods] - Daftar metode pembayaran.
+ * @param {string} selected - ID metode yang sedang dipilih.
+ * @param {Function} onSelect - Callback saat metode dipilih.
+ */
 export default function PaymentMethod({ methods = defaultMethods, selected, onSelect }) {
   return (
     <div className="space-y-3">

@@ -1,5 +1,9 @@
 import api from './api';
 
+/**
+ * Service API untuk manajemen pesanan pelanggan dan admin (/orders, /admin/orders).
+ * Digunakan oleh halaman MyOrders, OrderDetail, Payment, dan ManageOrders.
+ */
 const orderService = {
   async getMyOrders(params = {}) {
     const { data } = await api.get('/orders', { params });

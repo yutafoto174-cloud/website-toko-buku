@@ -1,26 +1,48 @@
+
 import { useState } from 'react';
 import AddressForm from './AddressForm';
 
+/**
+ * Form checkout yang menggabungkan AddressForm, catatan pesanan, dan tombol submit pesanan.
+ * Digunakan pada halaman Checkout untuk dikirim ke checkoutService.
+ * @param {Function} onSubmit - Callback pengirim payload alamat & catatan.
+ * @param {boolean} [submitting=false] - Status loading saat pesanan diproses.
+ */
 export default function CheckoutForm({ onSubmit, submitting = false }) {
+  // State alamat pengiriman pelanggan
   const [address, setAddress] = useState({
     recipient_name: '',
     phone: '',
     street: '',
     city: '',
+    province: '',
     postal_code: '',
   });
+
+  // State catatan tambahan untuk kurir/penjual
   const [notes, setNotes] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit({ ...address, notes });
+
+    onSubmit({
+      ...address,
+      notes,
+    });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <AddressForm address={address} onChange={setAddress} />
+      <AddressForm
+        address={address}
+        onChange={setAddress}
+      />
+
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">Catatan (Opsional)</label>
+        <label className="block text-sm font-medium text-slate-700 mb-1">
+          Catatan (Opsional)
+        </label>
+
         <textarea
           rows={2}
           value={notes}
@@ -29,6 +51,7 @@ export default function CheckoutForm({ onSubmit, submitting = false }) {
           className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
         />
       </div>
+
       <button
         type="submit"
         disabled={submitting}

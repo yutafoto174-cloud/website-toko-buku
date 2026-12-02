@@ -4,10 +4,15 @@ import formatCurrency from '../../utils/formatCurrency';
 import formatDate from '../../utils/formatDate';
 import Loading from '../../components/common/Loading';
 
+/**
+ * Halaman laporan penjualan admin (route "/admin/reports").
+ * Mengambil ringkasan total penjualan dan riwayat transaksi dari dashboardService.getSalesReport.
+ */
 export default function SalesReport() {
   const [report, setReport] = useState({ total_sales: 0, total_orders: 0, items: [] });
   const [loading, setLoading] = useState(true);
 
+  // Memuat data laporan penjualan dari API saat halaman dibuka
   useEffect(() => {
     dashboardService
       .getSalesReport()
@@ -67,3 +72,7 @@ export default function SalesReport() {
     </div>
   );
 }
+
+/**SalesReport.jsx adalah halaman laporan penjualan untuk admin. Data laporan diambil dari dashboardService.getSalesReport() yang memanggil API backend. Data yang ditampilkan: total penjualan, jumlah transaksi, dan daftar transaksi dengan tanggal, ID pesanan, dan total harga.*/
+
+/**SalesReport.jsx menggunakan useEffect untuk memuat data laporan saat halaman pertama kali dibuka, dan menampilkan komponen Loading saat data sedang dimuat. Setelah data berhasil diambil, ditampilkan dalam bentuk ringkasan dan tabel daftar transaksi. Error handling dilakukan dengan catch() pada promise, namun tidak menampilkan pesan error ke pengguna.*/

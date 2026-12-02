@@ -1,5 +1,10 @@
 import BookCard from './BookCard';
 
+/**
+ * Grid responsif yang merender daftar BookCard atau pesan kosong jika buku belum tersedia.
+ * @param {Array} books - Daftar buku yang ditampilkan.
+ * @param {Function} [onAddToCart] - Callback tambah ke keranjang yang diteruskan ke BookCard.
+ */
 export default function BookGrid({ books = [], onAddToCart }) {
   if (books.length === 0) {
     return (

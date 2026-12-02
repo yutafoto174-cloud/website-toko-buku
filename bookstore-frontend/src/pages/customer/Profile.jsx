@@ -2,11 +2,16 @@ import { useState, useEffect } from 'react';
 import useAuth from '../../hooks/useAuth';
 import profileService from '../../services/profileService';
 
+/**
+ * Halaman profil pelanggan (route "/customer/profile").
+ * Memuat dan memperbarui data profil pengguna lewat profileService serta inisialisasi dari AuthContext.
+ */
 export default function Profile() {
   const { user } = useAuth();
   const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '', phone: '' });
   const [message, setMessage] = useState('');
 
+  // Ambil data profil terbaru dari server saat halaman dibuka
   useEffect(() => {
     profileService
       .getProfile()
@@ -17,6 +22,7 @@ export default function Profile() {
       .catch(() => {});
   }, []);
 
+  // Mengirim perubahan profil ke API dan menampilkan pesan status ke pengguna
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');

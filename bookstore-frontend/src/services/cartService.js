@@ -1,5 +1,9 @@
 import api from './api';
 
+/**
+ * Service API untuk operasi keranjang belanja (/cart).
+ * Digunakan oleh CartContext.
+ */
 const cartService = {
   async getCart() {
     const { data } = await api.get('/cart');

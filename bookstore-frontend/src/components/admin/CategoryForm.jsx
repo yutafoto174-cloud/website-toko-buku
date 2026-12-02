@@ -1,8 +1,12 @@
 import { useState } from 'react';
 
+/**
+ * Form sederhana untuk menambah atau mengubah nama kategori buku (digunakan oleh ManageCategories).
+ */
 export default function CategoryForm({ initialData = {}, onSubmit, onCancel }) {
   const [name, setName] = useState(initialData.name || '');
 
+  // Mengirim payload nama kategori ke handler onSubmit di halaman parent
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit({ name });

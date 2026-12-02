@@ -1,3 +1,7 @@
+/**
+ * Indikator loading spinner yang digunakan saat menunggu proses fetch atau autentikasi.
+ * @param {string} [text='Memuat data...'] - Pesan teks di bawah spinner.
+ */
 export default function Loading({ text = 'Memuat data...' }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-slate-500 gap-3">

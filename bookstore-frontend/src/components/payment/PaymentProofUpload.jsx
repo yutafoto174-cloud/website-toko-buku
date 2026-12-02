@@ -1,6 +1,12 @@
 import { useState } from 'react';
 
+/**
+ * Form unggah file gambar bukti transfer/pembayaran pada halaman Payment.
+ * @param {Function} onUpload - Callback pengirim file ke paymentService.uploadProof.
+ * @param {boolean} [uploading=false] - Status proses unggah.
+ */
 export default function PaymentProofUpload({ onUpload, uploading = false }) {
+  // State file gambar bukti pembayaran yang dipilih pengguna
   const [file, setFile] = useState(null);
 
   const handleSubmit = (e) => {
