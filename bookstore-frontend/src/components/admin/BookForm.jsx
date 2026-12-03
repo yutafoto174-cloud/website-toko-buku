@@ -60,6 +60,13 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
     onSubmit(formData);
   };
 
+  // Helper DRY untuk menyamakan gaya input & tampilan pesan error validasi per field
+  const inputClass = (hasError) =>
+    `w-full px-3 py-2 rounded-lg border text-sm ${hasError ? 'border-red-500' : 'border-slate-300'}`;
+
+  const renderError = (fieldErrors) =>
+    fieldErrors ? <p className="mt-1 text-xs text-red-600">{fieldErrors[0]}</p> : null;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
@@ -69,9 +76,9 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
           required
           value={form.title}
           onChange={handleChange('title')}
-          className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.title ? 'border-red-500' : 'border-slate-300'}`}
+          className={inputClass(errors.title)}
         />
-        {errors.title && <p className="mt-1 text-xs text-red-600">{errors.title[0]}</p>}
+        {renderError(errors.title)}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -81,23 +88,23 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
             required
             value={form.author}
             onChange={handleChange('author')}
-            className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.author ? 'border-red-500' : 'border-slate-300'}`}
+            className={inputClass(errors.author)}
           />
-          {errors.author && <p className="mt-1 text-xs text-red-600">{errors.author[0]}</p>}
+          {renderError(errors.author)}
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">Kategori</label>
           <select
             value={form.category_id}
             onChange={handleChange('category_id')}
-            className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.category_id ? 'border-red-500' : 'border-slate-300'}`}
+            className={inputClass(errors.category_id)}
           >
             <option value="">Pilih Kategori</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
-          {errors.category_id && <p className="mt-1 text-xs text-red-600">{errors.category_id[0]}</p>}
+          {renderError(errors.category_id)}
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -109,9 +116,9 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
             required
             value={form.price}
             onChange={handleChange('price')}
-            className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.price ? 'border-red-500' : 'border-slate-300'}`}
+            className={inputClass(errors.price)}
           />
-          {errors.price && <p className="mt-1 text-xs text-red-600">{errors.price[0]}</p>}
+          {renderError(errors.price)}
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">Stok</label>
@@ -121,9 +128,9 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
             required
             value={form.stock}
             onChange={handleChange('stock')}
-            className={`w-full px-3 py-2 rounded-lg border text-sm ${errors.stock ? 'border-red-500' : 'border-slate-300'}`}
+            className={inputClass(errors.stock)}
           />
-          {errors.stock && <p className="mt-1 text-xs text-red-600">{errors.stock[0]}</p>}
+          {renderError(errors.stock)}
         </div>
       </div>
       <div>
@@ -132,7 +139,7 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
           rows={3}
           value={form.description}
           onChange={handleChange('description')}
-          className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+          className={inputClass(false)}
         />
       </div>
       <div>
@@ -144,7 +151,7 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
           className="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
         />
         <p className="mt-1 text-xs text-slate-500">Format gambar (JPG, PNG, WEBP), maksimal 2 MB.</p>
-        {errors.cover_image && <p className="mt-1 text-xs text-red-600">{errors.cover_image[0]}</p>}
+        {renderError(errors.cover_image)}
         {previewUrl && (
           <img
             src={previewUrl}

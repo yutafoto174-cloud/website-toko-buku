@@ -1,31 +1,29 @@
-import { useState, useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import categoryService from '../../services/categoryService';
 import Modal from '../../components/common/Modal';
 import CategoryForm from '../../components/admin/CategoryForm';
+import Loading from '../../components/common/Loading';
 
 /**
  * Halaman manajemen kategori buku admin (route "/admin/categories").
- * Mengelola CRUD kategori secara langsung melalui categoryService.
+ * Mengelola CRUD kategori secara konsisten dengan React Query (useQuery) dan invalidate cache.
  */
 export default function ManageCategories() {
   const queryClient = useQueryClient();
-  const [categories, setCategories] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  // Memuat ulang seluruh daftar kategori dari API
-  const load = () => {
-    categoryService
-      .getAll()
-      .then((data) => setCategories(Array.isArray(data) ? data : data.data || []))
-      .catch(() => setCategories([]));
-  };
+  // Mengambil daftar kategori dari cache React Query (sinkron dengan BookContext)
+  const { data: categoriesResponse, isLoading } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => categoryService.getAll(),
+  });
 
-  useEffect(() => {
-    load();
-  }, []);
+  const categories = Array.isArray(categoriesResponse)
+    ? categoriesResponse
+    : categoriesResponse?.data || [];
 
   // Menyimpan kategori baru atau memperbarui kategori terpilih dengan feedback langsung
   const handleSave = async (form) => {
@@ -40,7 +38,6 @@ export default function ManageCategories() {
       }
       setModalOpen(false);
       setEditing(null);
-      load();
       queryClient.invalidateQueries({ queryKey: ['categories'] });
     } catch (error) {
       toast.error(error.response?.data?.message || 'Gagal menyimpan kategori.', { id: toastId });
@@ -56,7 +53,6 @@ export default function ManageCategories() {
     try {
       await categoryService.remove(id);
       toast.success('Kategori berhasil dihapus!', { id: toastId });
-      load();
       queryClient.invalidateQueries({ queryKey: ['categories'] });
     } catch (error) {
       toast.error(error.response?.data?.message || 'Gagal menghapus kategori.', { id: toastId });
@@ -79,35 +75,39 @@ export default function ManageCategories() {
         </button>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200">
-        {categories.map((cat) => (
-          <div key={cat.id} className="px-5 py-3.5 flex items-center justify-between">
-            <span className="font-medium text-slate-800">{cat.name}</span>
-            <div className="space-x-3 text-sm">
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(cat);
-                  setModalOpen(true);
-                }}
-                className="text-blue-600 hover:underline"
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(cat.id)}
-                className="text-red-600 hover:underline"
-              >
-                Hapus
-              </button>
+      {isLoading ? (
+        <Loading />
+      ) : (
+        <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200">
+          {categories.map((cat) => (
+            <div key={cat.id} className="px-5 py-3.5 flex items-center justify-between">
+              <span className="font-medium text-slate-800">{cat.name}</span>
+              <div className="space-x-3 text-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing(cat);
+                    setModalOpen(true);
+                  }}
+                  className="text-blue-600 hover:underline"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(cat.id)}
+                  className="text-red-600 hover:underline"
+                >
+                  Hapus
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
-        {categories.length === 0 && (
-          <div className="p-8 text-center text-slate-500 text-sm">Belum ada kategori.</div>
-        )}
-      </div>
+          ))}
+          {categories.length === 0 && (
+            <div className="p-8 text-center text-slate-500 text-sm">Belum ada kategori.</div>
+          )}
+        </div>
+      )}
 
       <Modal
         isOpen={modalOpen}

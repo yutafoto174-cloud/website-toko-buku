@@ -23,10 +23,13 @@ export default function Navbar() {
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* shrink-0 mencegah logo dan nama toko tergencet di layar sempit */}
-        <Link to="/" className="flex items-center gap-2 font-bold text-lg text-blue-600 shrink-0">
-          <img src="/images/logo.png" alt="Logo" className="h-8 w-auto rounded" />
-          <span>PustakaKu</span>
+        {/* shrink-0 mencegah logo tergencet di layar sempit; teks PustakaKu sudah ada di dalam logo */}
+        <Link to="/" className="flex items-center shrink-0" aria-label="PustakaKu Beranda">
+          <img
+            src="/images/logo.png"
+            alt="PustakaKu"
+            className="h-10 md:h-12 w-auto object-contain"
+          />
         </Link>
 
         {/* Navigasi desktop: tampil mulai ukuran layar md ke atas */}
