@@ -11,6 +11,7 @@ use App\Http\Controllers\API\PaymentController;
 use App\Http\Controllers\API\ProfileController;
 use App\Http\Controllers\API\StockController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\API\AIRecommendationController;
 
 
 /**
@@ -32,6 +33,9 @@ Route::get('/books/{book}', [BookController::class, 'show']);
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{category}', [CategoryController::class, 'show']);
 Route::get('/payments/methods', [PaymentController::class, 'methods']);
+
+// AI Recommendation dibuka untuk publik agar bisa langsung digunakan dari halaman Beranda
+Route::post('/ai/recommendations', [AIRecommendationController::class, 'recommend']);
 
 // Rute Terautentikasi (Pelanggan & Admin)
 Route::middleware('auth:api')->group(function () {

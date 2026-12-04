@@ -2,17 +2,39 @@ import formatCurrency from '../../utils/formatCurrency';
 import CartQuantity from './CartQuantity';
 
 /**
- * Baris satu item buku di halaman Cart (cover, harga, pengubah jumlah, subtotal, dan tombol hapus).
+ * Baris satu item buku di halaman Cart (checkbox pilihan, cover, harga, pengubah jumlah, subtotal, dan tombol hapus).
  * @param {object} item - Data item keranjang dari CartContext.
+ * @param {boolean} [selected=false] - Status apakah item dicentang untuk checkout.
+ * @param {Function} [onToggleSelect] - Callback toggle checkbox item.
  * @param {Function} onUpdateQuantity - Callback ubah jumlah item.
  * @param {Function} onRemove - Callback hapus item dari keranjang.
  */
-export default function CartItem({ item, onUpdateQuantity, onRemove }) {
+export default function CartItem({
+  item,
+  selected = false,
+  onToggleSelect,
+  onUpdateQuantity,
+  onRemove,
+}) {
   const book = item.book || item;
   const price = item.price ?? book.price ?? 0;
 
   return (
-    <div className="flex items-center gap-4 p-4 bg-white rounded-xl border border-slate-200">
+    <div
+      className={`flex items-center gap-4 p-4 rounded-xl border transition-colors ${
+        selected
+          ? 'bg-blue-50/40 border-blue-300'
+          : 'bg-white border-slate-200'
+      }`}
+    >
+      {/* Checkbox pemilihan buku untuk Selective Checkout */}
+      <input
+        type="checkbox"
+        checked={selected}
+        onChange={() => onToggleSelect?.(item.id)}
+        aria-label={`Pilih ${book.title}`}
+        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
+      />
       <img
         src={book.cover_url || '/images/default-book.png'}
         alt={book.title}

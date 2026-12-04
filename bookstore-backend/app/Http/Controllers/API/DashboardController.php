@@ -26,9 +26,19 @@ class DashboardController extends Controller
                 ->where('user_id', $user->id)
                 ->count(),
 
+            // Hitung pesanan aktif yang benar-benar belum dibayar oleh pelanggan:
+            // - status pembayaran 'rejected' (perlu unggah ulang), ATAU
+            // - status pembayaran 'pending' dan belum memiliki bukti transfer (proof_image).
             'pending_payments' => Order::query()
                 ->where('user_id', $user->id)
-                ->whereIn('payment_status', ['pending', 'rejected'])
+                ->where('order_status', '!=', 'cancelled')
+                ->where(function ($query) {
+                    $query->where('payment_status', 'rejected')
+                        ->orWhere(function ($subQuery) {
+                            $subQuery->where('payment_status', 'pending')
+                                ->whereDoesntHave('payment', fn ($paymentQuery) => $paymentQuery->whereNotNull('proof_image'));
+                        });
+                })
                 ->count(),
         ]);
     }

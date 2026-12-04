@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
@@ -21,6 +22,7 @@ import Payment from './pages/customer/Payment';
 import MyOrders from './pages/customer/MyOrders';
 import OrderDetail from './pages/customer/OrderDetail';
 import Profile from './pages/customer/Profile';
+import AIRecommendation from './pages/customer/AIRecommendation';
 
 import Dashboard from './pages/admin/Dashboard';
 import ManageBooks from './pages/admin/ManageBooks';
@@ -43,6 +45,8 @@ export default function App() {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/catalog" element={<Catalog />} />
+              {/* Rute publik Rekomendasi AI agar bisa diakses langsung dari Beranda & Navbar tanpa wajib login */}
+              <Route path="/ai-recommendations" element={<AIRecommendation />} />
               {/* Menggunakan parameter :slug agar URL detail buku deskriptif (/books/1-clean-code) */}
               <Route path="/books/:slug" element={<BookDetail />} />
               <Route path="/cart" element={<Cart />} />
@@ -55,6 +59,10 @@ export default function App() {
             <Route element={<ProtectedRoute allowedRoles={['customer', 'admin']} />}>
               <Route path="/customer" element={<CustomerLayout />}>
                 <Route index element={<CustomerDashboard />} />
+
+                {/* Halaman rekomendasi buku menggunakan AI Gemini */}
+                <Route path="ai-recommendations" element={<AIRecommendation />} />
+
                 <Route path="checkout" element={<Checkout />} />
                 <Route path="payment/:orderId" element={<Payment />} />
                 <Route path="orders" element={<MyOrders />} />

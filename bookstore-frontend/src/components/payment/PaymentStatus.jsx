@@ -1,5 +1,6 @@
 
 const statusStyles = {
+  unpaid: 'bg-slate-100 text-slate-700',
   pending: 'bg-amber-100 text-amber-800',
   waiting_verification: 'bg-amber-100 text-amber-800',
   verified: 'bg-green-100 text-green-800',
@@ -8,6 +9,7 @@ const statusStyles = {
 };
 
 const statusLabels = {
+  unpaid: 'Belum Dibayar',
   pending: 'Menunggu Verifikasi',
   waiting_verification: 'Menunggu Verifikasi',
   verified: 'Terverifikasi',

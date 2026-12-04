@@ -3,7 +3,9 @@ import {
   createContext,
   useContext,
   useCallback,
+  useEffect,
   useMemo,
+  useState,
 } from 'react';
 
 import {
@@ -51,6 +53,55 @@ export function CartProvider({ children }) {
     () => (isCustomer ? cartQuery.data || [] : []),
     [isCustomer, cartQuery.data]
   );
+
+  // Kunci sessionStorage per user agar pilihan checkbox tetap aman saat pindah ke /customer/checkout
+  const selectionStorageKey = user?.id
+    ? `pustakaku_cart_selected_${user.id}`
+    : null;
+
+  // State ID item yang dipilih untuk Selective Checkout (terpisah dari data asli `items`)
+  const [selectedItemIds, setSelectedItemIds] = useState([]);
+
+  // Muat ulang pilihan tersimpan ketika user login berubah
+  useEffect(() => {
+    if (!selectionStorageKey) {
+      setSelectedItemIds([]);
+      return;
+    }
+
+    try {
+      const saved = sessionStorage.getItem(selectionStorageKey);
+      const parsed = saved ? JSON.parse(saved) : [];
+      setSelectedItemIds(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setSelectedItemIds([]);
+    }
+  }, [selectionStorageKey]);
+
+  // Bersihkan ID pilihan yang sudah tidak ada di daftar keranjang terbaru
+  useEffect(() => {
+    if (!isCustomer || cartQuery.isLoading) return;
+
+    const validIds = new Set(items.map((item) => item.id));
+    setSelectedItemIds((prev) => {
+      const filtered = prev.filter((id) => validIds.has(id));
+      return filtered.length === prev.length ? prev : filtered;
+    });
+  }, [isCustomer, cartQuery.isLoading, items]);
+
+  // Simpan pilihan ke sessionStorage setiap kali berubah
+  useEffect(() => {
+    if (!selectionStorageKey) return;
+
+    try {
+      sessionStorage.setItem(
+        selectionStorageKey,
+        JSON.stringify(selectedItemIds)
+      );
+    } catch {
+      // Abaikan jika sessionStorage penuh atau diblokir browser
+    }
+  }, [selectionStorageKey, selectedItemIds]);
 
   const loading =
     authLoading || (isCustomer && cartQuery.isLoading);
@@ -197,6 +248,59 @@ export function CartProvider({ children }) {
     [items]
   );
 
+  // Toggle pilihan satu item keranjang
+  const toggleSelectItem = useCallback((itemId) => {
+    setSelectedItemIds((prev) => (
+      prev.includes(itemId)
+        ? prev.filter((id) => id !== itemId)
+        : [...prev, itemId]
+    ));
+  }, []);
+
+  // Toggle pilih semua / batalkan semua item keranjang
+  const toggleSelectAll = useCallback(() => {
+    setSelectedItemIds((prev) => (
+      items.length > 0 && prev.length === items.length
+        ? []
+        : items.map((item) => item.id)
+    ));
+  }, [items]);
+
+  // Mengosongkan daftar pilihan setelah checkout berhasil
+  const clearSelection = useCallback(() => {
+    setSelectedItemIds([]);
+  }, []);
+
+  // Daftar item yang sedang dicentang untuk Selective Checkout
+  const selectedItems = useMemo(() => {
+    const selectedSet = new Set(selectedItemIds);
+    return items.filter((item) => selectedSet.has(item.id));
+  }, [items, selectedItemIds]);
+
+  // Total quantity hanya untuk item yang dicentang
+  const selectedTotalItems = useMemo(
+    () => selectedItems.reduce(
+      (total, item) => total + Number(item.quantity || 0),
+      0
+    ),
+    [selectedItems]
+  );
+
+  // Total harga hanya untuk item yang dicentang
+  const selectedTotalPrice = useMemo(
+    () => selectedItems.reduce((total, item) => {
+      const price = Number(
+        item.book?.price ?? item.price ?? 0
+      );
+
+      return total + price * Number(item.quantity || 0);
+    }, 0),
+    [selectedItems]
+  );
+
+  const isAllSelected = items.length > 0 && selectedItems.length === items.length;
+  const isIndeterminate = selectedItems.length > 0 && selectedItems.length < items.length;
+
   return (
     <CartContext.Provider
       value={{
@@ -204,6 +308,15 @@ export function CartProvider({ children }) {
         loading,
         totalItems,
         totalPrice,
+        selectedItemIds,
+        selectedItems,
+        selectedTotalItems,
+        selectedTotalPrice,
+        isAllSelected,
+        isIndeterminate,
+        toggleSelectItem,
+        toggleSelectAll,
+        clearSelection,
         fetchCart,
         addToCart,
         updateQuantity,

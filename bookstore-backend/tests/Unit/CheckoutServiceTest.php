@@ -54,4 +54,34 @@ class CheckoutServiceTest extends TestCase
         $this->assertEquals(8, $book->fresh()->stock);
         $this->assertCount(0, $cartService->getCartWithItems($user)->items);
     }
+
+    public function test_selective_checkout_only_removes_selected_items(): void
+    {
+        $user = User::factory()->create();
+        $category = Category::query()->create(['name' => 'Fiksi']);
+        $book1 = Book::factory()->create(['category_id' => $category->id, 'price' => 85000, 'stock' => 10]);
+        $book2 = Book::factory()->create(['category_id' => $category->id, 'price' => 120000, 'stock' => 10]);
+
+        $cartService = new CartService();
+        $item1 = $cartService->addItem($user, $book1->id, 1);
+        $item2 = $cartService->addItem($user, $book2->id, 1);
+
+        $checkoutService = new CheckoutService(new StockService(), $cartService);
+        $order = $checkoutService->checkout($user, [
+            'cart_item_ids' => [$item1->id],
+            'recipient_name' => 'Budi',
+            'phone' => '08123456789',
+            'street' => 'Jl. Kebon Jeruk',
+            'city' => 'Jakarta',
+            'postal_code' => '11530',
+        ]);
+
+        $this->assertEquals(85000, (float) $order->total_amount);
+        $this->assertEquals(9, $book1->fresh()->stock);
+        $this->assertEquals(10, $book2->fresh()->stock);
+
+        $remainingItems = $cartService->getCartWithItems($user)->items;
+        $this->assertCount(1, $remainingItems);
+        $this->assertEquals($item2->id, $remainingItems->first()->id);
+    }
 }

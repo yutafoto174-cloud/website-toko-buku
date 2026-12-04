@@ -17,12 +17,17 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    
     ->withMiddleware(function (Middleware $middleware): void {
         // Daftarkan alias 'admin' -> AdminMiddleware untuk proteksi rute khusus admin
         $middleware->alias([
             'admin' => AdminMiddleware::class,
         ]);
+
+        // Mencegah Laravel mengarahkan pengguna API ke route login web
+        $middleware->redirectGuestsTo(null);
     })
+
     ->withExceptions(function (Exceptions $exceptions): void {
         // Paksa format error menjadi JSON jika request mengarah ke api/* atau meminta JSON
         $exceptions->shouldRenderJsonWhen(

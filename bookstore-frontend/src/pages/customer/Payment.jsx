@@ -82,9 +82,11 @@ export default function Payment() {
     !isPaid &&
     !isWaitingVerification &&
     !isCancelled &&
+    // Pesanan baru dari CheckoutService berstatus payment_status='pending' tanpa bukti bayar,
+    // sehingga tetap harus diizinkan mengunggah bukti pembayaran selama belum ada proof.
     (paymentStatus === 'unpaid' ||
       paymentStatus === 'rejected' ||
-      (!order.payment && order.payment_status !== 'pending'));
+      !hasPaymentProof);
 
   // Mengunggah file bukti pembayaran ke API (multipart) dan memperbarui status tampilan
   const handleUpload = async (file) => {
@@ -261,7 +263,16 @@ export default function Payment() {
           )}
         </div>
 
-        <PaymentStatus status={isRejected ? 'rejected' : 'pending'} />
+        {/* Tampilkan 'Belum Dibayar' jika bukti pembayaran belum diunggah */}
+        <PaymentStatus
+          status={
+            isRejected
+              ? 'rejected'
+              : hasPaymentProof
+                ? 'waiting_verification'
+                : 'unpaid'
+          }
+        />
       </div>
 
       {isRejected && (

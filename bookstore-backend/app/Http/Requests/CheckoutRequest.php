@@ -86,6 +86,19 @@ class CheckoutRequest extends FormRequest
                 'max:1000',
             ],
 
+            // Daftar ID item keranjang yang dipilih untuk Selective Checkout.
+            'cart_item_ids' => [
+                'sometimes',
+                'array',
+                'min:1',
+            ],
+
+            'cart_item_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+            ],
+
             // Checkout harus menggunakan isi keranjang database.
             'items' => [
                 'prohibited',

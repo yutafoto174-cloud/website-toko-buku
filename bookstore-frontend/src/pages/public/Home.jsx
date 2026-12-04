@@ -3,6 +3,7 @@ import useBooks from '../../hooks/useBooks';
 import useCart from '../../hooks/useCart';
 import BookGrid from '../../components/books/BookGrid';
 import Loading from '../../components/common/Loading';
+import AIRecommendation from '../customer/AIRecommendation';
 
 /**
  * Halaman beranda publik (route "/").
@@ -27,13 +28,27 @@ export default function Home() {
           <p className="text-slate-200 text-sm md:text-base">
             Koleksi buku terlengkap mulai dari fiksi, teknologi, bisnis, hingga pendidikan dengan harga terbaik.
           </p>
-          <Link
-            to="/catalog"
-            className="inline-block px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 font-medium text-sm"
-          >
-            Jelajahi Katalog
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/catalog"
+              className="inline-block px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 font-medium text-sm"
+            >
+              Jelajahi Katalog
+            </Link>
+            {/* Tombol pintas untuk langsung menuju chatbot Rekomendasi AI di Beranda */}
+            <a
+              href="#rekomendasi-ai"
+              className="inline-block px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/30 font-medium text-sm text-white"
+            >
+              Tanya Rekomendasi AI
+            </a>
+          </div>
         </div>
+      </section>
+
+      {/* Menampilkan chatbot Rekomendasi AI langsung di halaman Beranda */}
+      <section id="rekomendasi-ai" className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8">
+        <AIRecommendation />
       </section>
 
       <section className="space-y-4">

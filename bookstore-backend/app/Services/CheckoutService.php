@@ -24,21 +24,32 @@ class CheckoutService
     ) {}
 
     /**
-     * Memvalidasi keranjang & stok, membuat Order + OrderItem, mengurangi stok, dan mengosongkan keranjang.
+     * Memvalidasi keranjang & stok (mendukung Selective Checkout), membuat Order + OrderItem,
+     * mengurangi stok, dan menghapus hanya item keranjang yang berhasil dibeli.
      */
     public function checkout(User $user, array $data): Order
     {
+        // Ambil daftar ID item keranjang terpilih (jika dikirim oleh frontend untuk Selective Checkout)
+        $selectedItemIds = array_values(array_unique(array_map(
+            'intval',
+            $data['cart_item_ids'] ?? []
+        )));
+
         // Seluruh proses checkout dibungkus DB::transaction (retry 3x) agar atomik
-        return DB::transaction(function () use ($user, $data) {
+        return DB::transaction(function () use ($user, $data, $selectedItemIds) {
             $cart = $this->lockUserCart($user);
-            [$lineItems, $subtotalInCents] = $this->collectValidatedLineItems($cart);
+            [$lineItems, $subtotalInCents] = $this->collectValidatedLineItems($cart, $selectedItemIds);
             $address = $this->resolveShippingAddress($user, $data);
 
             $order = $this->createOrderRecord($user, $address, $subtotalInCents, $data);
             $this->recordOrderItemsAndDecreaseStock($order, $lineItems, $user);
 
-            // Keranjang dikosongkan setelah seluruh transaksi order dan stok berhasil.
-            $this->cartService->clearCart($user);
+            // Hapus hanya item yang benar-benar dibeli; sisakan item lain yang tidak dicentang.
+            if ($selectedItemIds !== []) {
+                $this->cartService->removeItems($user, $selectedItemIds);
+            } else {
+                $this->cartService->clearCart($user);
+            }
 
             return $order->load(['items.book', 'payment']);
         }, 3);
@@ -62,13 +73,31 @@ class CheckoutService
     }
 
     /**
-     * Mengunci setiap baris buku di keranjang, memvalidasi status & stok, dan menghitung subtotal (sen).
+     * Mengunci setiap baris buku di keranjang (atau hanya item terpilih), memvalidasi kepemilikan,
+     * status aktif & stok, lalu menghitung subtotal berdasarkan harga aktual di database (sen).
      *
+     * @param  array<int, int>  $selectedItemIds
      * @return array{0: array<int, array{book: Book, quantity: int}>, 1: int}
      */
-    private function collectValidatedLineItems(Cart $cart): array
+    private function collectValidatedLineItems(Cart $cart, array $selectedItemIds = []): array
     {
-        $cartItems = $cart->items()->with('book')->get();
+        $query = $cart->items()->with('book');
+
+        if ($selectedItemIds !== []) {
+            $query->whereIn('id', $selectedItemIds);
+        }
+
+        $cartItems = $query->get();
+
+        // Pastikan seluruh ID yang diminta benar-benar ada di keranjang milik user ini
+        if ($selectedItemIds !== [] && $cartItems->count() !== count($selectedItemIds)) {
+            throw new RuntimeException('Sebagian item keranjang tidak ditemukan atau bukan milik Anda.');
+        }
+
+        if ($cartItems->isEmpty()) {
+            throw new RuntimeException('Tidak ada item keranjang yang dipilih untuk checkout.');
+        }
+
         $lineItems = [];
         $subtotalInCents = 0;
 

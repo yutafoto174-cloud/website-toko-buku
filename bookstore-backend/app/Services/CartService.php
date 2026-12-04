@@ -164,6 +164,27 @@ class CartService
     }
 
     /**
+     * Menghapus daftar item tertentu di keranjang user (digunakan saat Selective Checkout).
+     *
+     * @param  array<int, int>  $itemIds
+     */
+    public function removeItems(User $user, array $itemIds): void
+    {
+        $cleanIds = array_values(array_unique(array_map('intval', $itemIds)));
+
+        if ($cleanIds === []) {
+            return;
+        }
+
+        $cart = $this->getOrCreateCart($user);
+
+        CartItem::query()
+            ->where('cart_id', $cart->id)
+            ->whereIn('id', $cleanIds)
+            ->delete();
+    }
+
+    /**
      * Menghapus seluruh item di keranjang user (dipanggil setelah checkout atau clear manual).
      */
     public function clearCart(User $user): void

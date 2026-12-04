@@ -36,6 +36,8 @@ export default function Navbar() {
         <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-700">
           <Link to="/" className="hover:text-blue-600">Beranda</Link>
           <Link to="/catalog" className="hover:text-blue-600">Katalog</Link>
+          {/* Tautan ke halaman Rekomendasi AI di navigasi utama desktop */}
+          <Link to="/ai-recommendations" className="hover:text-blue-600">Rekomendasi AI</Link>
           <Link to="/cart" className="hover:text-blue-600">
             Keranjang ({totalItems})
           </Link>
@@ -104,6 +106,10 @@ export default function Navbar() {
           </Link>
           <Link to="/catalog" onClick={() => setMenuOpen(false)} className="block py-2 hover:text-blue-600">
             Katalog
+          </Link>
+          {/* Tautan ke halaman Rekomendasi AI di menu dropdown mobile */}
+          <Link to="/ai-recommendations" onClick={() => setMenuOpen(false)} className="block py-2 hover:text-blue-600">
+            Rekomendasi AI
           </Link>
           {isAuthenticated ? (
             <>

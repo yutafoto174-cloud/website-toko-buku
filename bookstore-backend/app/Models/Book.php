@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\BookFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,11 @@ class Book extends Model
         'is_active',
     ];
 
+    // Sertakan atribut virtual `cover_url` saat model Book diserialisasi ke JSON (misalnya pada respons keranjang/pesanan).
+    protected $appends = [
+        'cover_url',
+    ];
+
     /**
      * Konversi tipe atribut harga, stok, tahun terbit, dan status aktif.
      */
@@ -42,6 +48,19 @@ class Book extends Model
             'publication_year' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Accessor untuk menghasilkan URL lengkap gambar sampul buku dari storage publik.
+     * Memastikan endpoint yang mengembalikan model Book langsung (seperti keranjang) tetap memiliki `cover_url`.
+     */
+    protected function coverUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->cover_image
+                ? asset('storage/'.$this->cover_image)
+                : null,
+        );
     }
 
     /**

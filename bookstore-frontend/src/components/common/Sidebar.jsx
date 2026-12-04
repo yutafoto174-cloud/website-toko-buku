@@ -2,11 +2,11 @@ import { NavLink } from 'react-router-dom';
 
 const customerLinks = [
   { to: '/customer', label: 'Dashboard', end: true },
+  { to: '/customer/ai-recommendations', label: 'Rekomendasi AI' },
   { to: '/customer/orders', label: 'Pesanan Saya' },
   { to: '/cart', label: 'Keranjang' },
   { to: '/customer/profile', label: 'Profil' },
 ];
-
 /**
  * Sidebar navigasi area pelanggan (Dashboard, Pesanan Saya, Keranjang, Profil).
  * Digunakan di dalam CustomerLayout.

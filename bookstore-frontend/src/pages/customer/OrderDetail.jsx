@@ -122,7 +122,14 @@ export default function OrderDetail() {
 
         <div className="flex items-center gap-2 flex-wrap">
           <span>Status Pembayaran:</span>
-          <PaymentStatus status={paymentStatus} />
+          {/* Tampilkan 'Belum Dibayar' jika bukti pembayaran belum pernah diunggah */}
+          <PaymentStatus
+            status={
+              !hasPaymentProof && paymentStatus === 'pending'
+                ? 'unpaid'
+                : paymentStatus
+            }
+          />
         </div>
 
         <p>
@@ -165,7 +172,6 @@ export default function OrderDetail() {
 
           <p className="text-sm text-amber-700 mt-1">
             Pembayaran kamu sedang menunggu verifikasi admin.
-            Kamu tidak perlu melakukan pembayaran ulang.
           </p>
         </div>
       )}
