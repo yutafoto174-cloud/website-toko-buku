@@ -19,8 +19,10 @@ RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoload
 RUN mkdir -p storage/framework/cache \
     storage/framework/sessions \
     storage/framework/views \
+    storage/app/public \
     bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache
+    && chmod -R 775 storage bootstrap/cache \
+    && php artisan storage:link
 
 EXPOSE 10000
 
