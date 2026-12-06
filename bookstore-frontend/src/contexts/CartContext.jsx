@@ -117,7 +117,7 @@ export function CartProvider({ children }) {
     return true;
   }, [isCustomer, queryClient, user?.id]);
 
-  // Menambahkan buku ke keranjang
+  // Menambahkan buku ke keranjang dengan Optimistic Update agar UI & badge Navbar langsung berubah instan (0 ms)
   const addToCart = useCallback(async (book, quantity = 1) => {
     if (!isCustomer) {
       toast.error('Silakan login sebagai pelanggan terlebih dahulu.');
@@ -134,75 +134,132 @@ export function CartProvider({ children }) {
       return false;
     }
 
-    const toastId = toast.loading('Menambahkan ke keranjang...');
-    try {
-      await cartService.addItem(book.id, quantity);
-      // Segarkan cache keranjang di background agar toast sukses tidak tertunda
-      fetchCart();
+    const cartKey = ['cart', user?.id];
+    // Simpan snapshot cache lama untuk rollback jika request ke server gagal
+    const previousItems = queryClient.getQueryData(cartKey) || [];
+    const tempId = -Date.now();
 
-      toast.success('Buku berhasil ditambahkan ke keranjang.', { id: toastId });
+    // Perbarui cache secara optimistik tanpa menunggu respons server
+    queryClient.setQueryData(cartKey, (old = []) => {
+      const existingIndex = old.findIndex((item) => Number(item.book_id) === Number(book.id));
+      if (existingIndex !== -1) {
+        return old.map((item, idx) =>
+          idx === existingIndex
+            ? { ...item, quantity: Number(item.quantity || 0) + quantity }
+            : item
+        );
+      }
+
+      return [
+        ...old,
+        {
+          id: tempId,
+          book_id: book.id,
+          quantity,
+          book,
+        },
+      ];
+    });
+
+    try {
+      const response = await cartService.addItem(book.id, quantity);
+
+      // Ganti data sementara dengan item asli dari server tanpa perlu refetch GET /api/cart
+      if (response?.item) {
+        queryClient.setQueryData(cartKey, (old = []) => {
+          const withoutTemp = old.filter((item) => item.id !== tempId);
+          const exists = withoutTemp.some((item) => item.id === response.item.id);
+          return exists
+            ? withoutTemp.map((item) => (item.id === response.item.id ? response.item : item))
+            : [...withoutTemp, response.item];
+        });
+      } else {
+        fetchCart();
+      }
+
+      toast.success('Buku berhasil ditambahkan ke keranjang.');
       return true;
     } catch (error) {
       console.error('Gagal menambahkan buku:', error);
+      // Kembalikan cache ke kondisi semula jika server menolak (misal stok habis)
+      queryClient.setQueryData(cartKey, previousItems);
 
       toast.error(
         error.response?.data?.message ||
-        'Gagal menambahkan buku ke keranjang.',
-        { id: toastId }
+        'Gagal menambahkan buku ke keranjang.'
       );
 
       return false;
     }
-  }, [isCustomer, fetchCart]);
+  }, [isCustomer, fetchCart, queryClient, user?.id]);
 
-  // Mengubah jumlah buku; toast loading tampil instan lalu cache disegarkan di background
+  // Mengubah jumlah buku dengan Optimistic Update agar angka & subtotal langsung berubah tanpa menunggu refetch
   const updateQuantity = useCallback(async (itemId, quantity) => {
     if (!Number.isInteger(quantity) || quantity < 1) {
       toast.error('Jumlah buku minimal satu.');
       return false;
     }
 
-    const toastId = toast.loading('Memperbarui jumlah...');
-    try {
-      await cartService.updateQuantity(itemId, quantity);
-      fetchCart();
+    const cartKey = ['cart', user?.id];
+    const previousItems = queryClient.getQueryData(cartKey) || [];
 
-      toast.success('Jumlah buku berhasil diperbarui.', { id: toastId });
+    // Update jumlah di cache terlebih dahulu agar UI terasa instan
+    queryClient.setQueryData(cartKey, (old = []) =>
+      old.map((item) => (item.id === itemId ? { ...item, quantity } : item))
+    );
+
+    try {
+      const response = await cartService.updateQuantity(itemId, quantity);
+
+      // Sinkronkan item dari respons server tanpa perlu GET /api/cart ulang
+      if (response?.item) {
+        queryClient.setQueryData(cartKey, (old = []) =>
+          old.map((item) => (item.id === itemId ? response.item : item))
+        );
+      }
+
       return true;
     } catch (error) {
       console.error('Gagal memperbarui jumlah:', error);
+      // Rollback ke jumlah sebelumnya jika validasi stok di server gagal
+      queryClient.setQueryData(cartKey, previousItems);
 
       toast.error(
         error.response?.data?.message ||
-        'Gagal memperbarui jumlah buku.',
-        { id: toastId }
+        'Gagal memperbarui jumlah buku.'
       );
 
       return false;
     }
-  }, [fetchCart]);
+  }, [queryClient, user?.id]);
 
-  // Menghapus buku dari keranjang tanpa menahan toast pada proses refetch GET /api/cart
+  // Menghapus buku dari keranjang secara optimistik tanpa menunggu refetch GET /api/cart
   const removeFromCart = useCallback(async (itemId) => {
-    const toastId = toast.loading('Menghapus dari keranjang...');
+    const cartKey = ['cart', user?.id];
+    const previousItems = queryClient.getQueryData(cartKey) || [];
+
+    // Hapus item dari cache secara langsung agar langsung hilang dari layar
+    queryClient.setQueryData(cartKey, (old = []) =>
+      old.filter((item) => item.id !== itemId)
+    );
+
     try {
       await cartService.removeItem(itemId);
-      fetchCart();
-
-      toast.success('Buku berhasil dihapus dari keranjang.', { id: toastId });
+      toast.success('Buku berhasil dihapus dari keranjang.');
       return true;
     } catch (error) {
       console.error('Gagal menghapus item:', error);
+      // Rollback jika penghapusan di server gagal
+      queryClient.setQueryData(cartKey, previousItems);
 
       toast.error(
         error.response?.data?.message ||
-        'Gagal menghapus buku dari keranjang.',
-        { id: toastId }
+        'Gagal menghapus buku dari keranjang.'
       );
 
       return false;
     }
-  }, [fetchCart]);
+  }, [queryClient, user?.id]);
 
   // Mengosongkan keranjang
   const clearCart = useCallback(async () => {

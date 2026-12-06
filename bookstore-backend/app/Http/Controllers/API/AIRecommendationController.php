@@ -9,10 +9,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
+/**
+ * Controller untuk endpoint rekomendasi buku berbasis Gemini AI (POST /api/ai/recommendations).
+ * Mengambil katalog buku aktif dari database lalu mendelegasikan analisis ke AIRecommendationService.
+ */
 class AIRecommendationController extends Controller
 {
     protected AIRecommendationService $aiService;
 
+    /**
+     * Menyuntikkan AIRecommendationService untuk berkomunikasi dengan Gemini API.
+     */
     public function __construct(AIRecommendationService $aiService)
     {
         $this->aiService = $aiService;

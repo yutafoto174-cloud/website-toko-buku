@@ -9,6 +9,10 @@ const examplePrompts = [
   'Saya ingin membaca novel yang menarik.',
 ];
 
+/**
+ * Halaman / komponen chatbot Rekomendasi Buku Pintar berbasis Gemini AI.
+ * Ditampilkan di Beranda ("/"), rute publik ("/ai-recommendations"), dan area customer.
+ */
 export default function AIRecommendation() {
   const [prompt, setPrompt] = useState('');
   const [recommendations, setRecommendations] = useState([]);
@@ -16,6 +20,9 @@ export default function AIRecommendation() {
   const [error, setError] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
 
+  /**
+   * Mengirimkan prompt kebutuhan membaca ke API AI dan menampilkan hasil rekomendasi buku.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -49,6 +56,9 @@ export default function AIRecommendation() {
     }
   };
 
+  /**
+   * Mengisi textarea prompt secara cepat dari tombol contoh kebutuhan.
+   */
   const handleExample = (example) => {
     setPrompt(example);
     setError('');
