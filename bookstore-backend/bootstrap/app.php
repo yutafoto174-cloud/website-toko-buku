@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(\Illuminate\Http\Middleware\HandleCors::class);
         // Daftarkan alias 'admin' -> AdminMiddleware untuk proteksi rute khusus admin
         $middleware->alias([
             'admin' => AdminMiddleware::class,
