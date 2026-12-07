@@ -7,6 +7,7 @@ use App\Http\Requests\BookRequest;
 use App\Http\Resources\BookResource;
 use App\Models\Book;
 use App\Services\StockService;
+use Cloudinary\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -25,7 +26,7 @@ class BookController extends Controller
     ) {}
 
     /**
-     * Menampilkan daftar buku aktif untuk publik dengan filter pencarian, kategori, dan paginasi.
+     * Menampilkan daftar buku aktif untuk publik.
      */
     public function index(
         Request $request
@@ -39,7 +40,7 @@ class BookController extends Controller
     }
 
     /**
-     * Menampilkan seluruh buku (termasuk yang nonaktif) untuk halaman admin.
+     * Menampilkan seluruh buku untuk halaman admin.
      */
     public function adminIndex(
         Request $request
@@ -53,7 +54,7 @@ class BookController extends Controller
     }
 
     /**
-     * Menyusun query dasar buku beserta filter status aktif, pencarian judul/penulis, dan kategori.
+     * Menyusun query dasar buku.
      */
     private function buildQuery(
         Request $request,
@@ -89,7 +90,7 @@ class BookController extends Controller
     }
 
     /**
-     * Membatasi jumlah item per halaman antara 1 sampai 50 (default 12).
+     * Membatasi jumlah item per halaman.
      */
     private function perPage(Request $request): int
     {
@@ -100,7 +101,7 @@ class BookController extends Controller
     }
 
     /**
-     * Menampilkan detail satu buku aktif (404 jika buku nonaktif).
+     * Menampilkan detail satu buku aktif.
      */
     public function show(Book $book): BookResource
     {
@@ -115,7 +116,86 @@ class BookController extends Controller
     }
 
     /**
-     * Menambahkan buku baru beserta upload cover dan pencatatan stok awal via StockService (admin).
+     * Mengunggah sampul buku ke Cloudinary.
+     */
+    private function uploadCover($file): string
+    {
+        $cloudinary = new Cloudinary();
+
+        $result = $cloudinary->uploadApi()->upload(
+            $file->getRealPath(),
+            [
+                'folder' => 'books',
+                'resource_type' => 'image',
+            ]
+        );
+
+        return $result['secure_url'];
+    }
+
+    /**
+     * Menghapus sampul dari Cloudinary atau storage lokal lama.
+     */
+    private function deleteCoverImage(?string $coverImage): void
+    {
+        if (!$coverImage) {
+            return;
+        }
+
+        // Jika sampul merupakan URL Cloudinary.
+        $host = parse_url($coverImage, PHP_URL_HOST);
+
+        if (
+            $host &&
+            str_contains(strtolower($host), 'cloudinary.com')
+        ) {
+            $path = parse_url($coverImage, PHP_URL_PATH);
+
+            if (!$path || !str_contains($path, '/upload/')) {
+                return;
+            }
+
+            $parts = explode('/upload/', $path, 2);
+
+            $publicId = $parts[1] ?? '';
+
+            // Hilangkan versi Cloudinary, misalnya v123456789/.
+            $publicId = preg_replace(
+                '#^v[0-9]+/#',
+                '',
+                $publicId
+            );
+
+            // Hilangkan ekstensi file.
+            $publicId = preg_replace(
+                '/\.[^.\/]+$/',
+                '',
+                $publicId
+            );
+
+            if (!$publicId) {
+                return;
+            }
+
+            $cloudinary = new Cloudinary();
+
+            $cloudinary->uploadApi()->destroy(
+                $publicId,
+                [
+                    'resource_type' => 'image',
+                    'type' => 'upload',
+                ]
+            );
+
+            return;
+        }
+
+        // Mendukung gambar lama yang masih berada di storage lokal.
+        Storage::disk('public')->delete($coverImage);
+    }
+
+    /**
+     * Menambahkan buku baru beserta upload cover dan pencatatan stok awal.
      */
     public function store(BookRequest $request): JsonResponse
     {
@@ -126,13 +206,12 @@ class BookController extends Controller
         unset($data['stock']);
 
         if ($request->hasFile('cover_image')) {
-            // Simpan file gambar sampul ke Storage::disk('public') di folder books/
-            $data['cover_image'] = $request
-                ->file('cover_image')
-                ->store('books', 'public');
+            $data['cover_image'] = $this->uploadCover(
+                $request->file('cover_image')
+            );
         }
 
-        // Gunakan DB::transaction agar pembuatan buku dan mutasi stok awal bersifat atomik
+        // Pembuatan buku dan mutasi stok bersifat atomik.
         $book = DB::transaction(function () use (
             $data,
             $initialStock,
@@ -164,7 +243,7 @@ class BookController extends Controller
     }
 
     /**
-     * Memperbarui data buku, mengganti cover jika ada file baru, dan menyesuaikan stok bila diubah (admin).
+     * Memperbarui data buku dan mengganti cover jika ada file baru.
      */
     public function update(
         BookRequest $request,
@@ -182,17 +261,17 @@ class BookController extends Controller
         $oldCover = $book->cover_image;
 
         if ($request->hasFile('cover_image')) {
-            // Simpan cover baru ke Storage::disk('public') sebelum menghapus cover lama
-            $data['cover_image'] = $request
-                ->file('cover_image')
-                ->store('books', 'public');
+
+            $data['cover_image'] = $this->uploadCover(
+                $request->file('cover_image')
+            );
 
         } else {
 
             unset($data['cover_image']);
         }
 
-        // Jalankan update buku dan penyesuaian stok dalam satu DB::transaction
+        // Update buku dan penyesuaian stok dalam satu transaksi.
         DB::transaction(function () use (
             $book,
             $data,
@@ -214,12 +293,12 @@ class BookController extends Controller
 
         }, 3);
 
+        // Hapus cover lama setelah update berhasil.
         if (
             $request->hasFile('cover_image') &&
             $oldCover
         ) {
-            // Hapus file cover lama dari Storage::disk('public') setelah transaksi sukses
-            Storage::disk('public')->delete($oldCover);
+            $this->deleteCoverImage($oldCover);
         }
 
         return new BookResource(
@@ -228,7 +307,8 @@ class BookController extends Controller
     }
 
     /**
-     * Menghapus buku jika belum pernah bertransaksi, atau menonaktifkannya jika sudah ada riwayat (admin).
+     * Menghapus buku jika belum pernah bertransaksi,
+     * atau menonaktifkannya jika sudah ada riwayat.
      */
     public function destroy(Book $book): JsonResponse
     {
@@ -254,14 +334,13 @@ class BookController extends Controller
 
         $book->cartItems()->delete();
 
-        if ($book->cover_image) {
-            // Hapus file cover dari Storage::disk('public')
-            Storage::disk('public')->delete(
-                $book->cover_image
-            );
-        }
+        $oldCover = $book->cover_image;
 
         $book->delete();
+
+        if ($oldCover) {
+            $this->deleteCoverImage($oldCover);
+        }
 
         return response()->json([
             'message' => 'Buku berhasil dihapus.',

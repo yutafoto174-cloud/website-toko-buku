@@ -32,7 +32,7 @@ class Book extends Model
         'is_active',
     ];
 
-    // Sertakan atribut virtual `cover_url` saat model Book diserialisasi ke JSON (misalnya pada respons keranjang/pesanan).
+    // Sertakan atribut virtual cover_url saat model diserialisasi ke JSON.
     protected $appends = [
         'cover_url',
     ];
@@ -51,20 +51,33 @@ class Book extends Model
     }
 
     /**
-     * Accessor untuk menghasilkan URL lengkap gambar sampul buku dari storage publik.
-     * Memastikan endpoint yang mengembalikan model Book langsung (seperti keranjang) tetap memiliki `cover_url`.
+     * Accessor URL gambar sampul buku.
+     * Mendukung URL Cloudinary dan path storage lokal lama.
      */
     protected function coverUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->cover_image
-                ? asset('storage/'.$this->cover_image)
-                : null,
+            get: function (): ?string {
+                if (!$this->cover_image) {
+                    return null;
+                }
+
+                // Jika sudah berupa URL lengkap, gunakan langsung.
+                if (
+                    str_starts_with($this->cover_image, 'https://') ||
+                    str_starts_with($this->cover_image, 'http://')
+                ) {
+                    return $this->cover_image;
+                }
+
+                // Untuk gambar lama yang masih tersimpan di storage lokal.
+                return asset('storage/'.$this->cover_image);
+            },
         );
     }
 
     /**
-     * Relasi belongsTo ke kategori buku (Category).
+     * Relasi belongsTo ke kategori buku.
      */
     public function category(): BelongsTo
     {
@@ -72,7 +85,7 @@ class Book extends Model
     }
 
     /**
-     * Relasi hasMany ke item keranjang yang memuat buku ini (CartItem).
+     * Relasi hasMany ke item keranjang.
      */
     public function cartItems(): HasMany
     {
@@ -80,7 +93,7 @@ class Book extends Model
     }
 
     /**
-     * Relasi hasMany ke item pesanan yang memuat buku ini (OrderItem).
+     * Relasi hasMany ke item pesanan.
      */
     public function orderItems(): HasMany
     {
@@ -88,7 +101,7 @@ class Book extends Model
     }
 
     /**
-     * Relasi hasMany ke riwayat pergerakan stok buku (StockMovement).
+     * Relasi hasMany ke riwayat pergerakan stok.
      */
     public function stockMovements(): HasMany
     {
@@ -96,7 +109,7 @@ class Book extends Model
     }
 
     /**
-     * Relasi hasMany ke ulasan buku dari pengguna (Review).
+     * Relasi hasMany ke ulasan buku.
      */
     public function reviews(): HasMany
     {
