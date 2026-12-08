@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\MediaStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -11,7 +12,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class PaymentResource extends JsonResource
 {
     /**
-     * Format data pembayaran termasuk URL bukti transfer dari storage publik.
+     * Format data pembayaran termasuk URL bukti transfer (mendukung URL Cloudinary maupun path lokal).
      */
     public function toArray(Request $request): array
     {
@@ -22,7 +23,7 @@ class PaymentResource extends JsonResource
             'method' => $this->payment_method,
             'amount' => (float) $this->amount,
             'proof_image' => $this->proof_image,
-            'proof_url' => $this->proof_image ? asset('storage/'.$this->proof_image) : null,
+            'proof_url' => MediaStorageService::resolveUrl($this->proof_image),
             'status' => $this->status,
             'verified_by' => $this->verified_by,
             'verified_at' => $this->verified_at,

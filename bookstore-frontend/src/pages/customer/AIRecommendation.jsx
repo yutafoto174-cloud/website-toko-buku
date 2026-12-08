@@ -177,7 +177,13 @@ export default function AIRecommendation() {
                     typeof book.category === 'string'
                       ? { name: book.category }
                       : book.category,
-                  cover_url: book.cover_url || book.cover_image,
+                  cover_url:
+                    book.cover_url ||
+                    (typeof book.cover_image === 'string' &&
+                    (book.cover_image.startsWith('https://') ||
+                      book.cover_image.startsWith('http://'))
+                      ? book.cover_image
+                      : null),
                 };
 
                 return (

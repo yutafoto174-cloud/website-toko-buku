@@ -34,3 +34,5 @@ export default function Modal({ isOpen, title, onClose, children }) {
     </div>
   );
 }
+
+// Modal.jsx adalah komponen React yang menampilkan dialog modal dengan overlay gelap di belakangnya. Modal ini dapat digunakan untuk menampilkan formulir, konfirmasi, atau konten lainnya. Modal memiliki header dengan judul dan tombol tutup, serta area konten yang dapat diisi dengan elemen anak (children).

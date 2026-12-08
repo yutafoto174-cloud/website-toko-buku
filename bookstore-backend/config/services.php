@@ -40,5 +40,11 @@ return [
     'model' => env('GEMINI_MODEL', 'gemini-3.1-flash-lite'),
     ],
 
+    // Konfigurasi penyimpanan media terpusat ('local' untuk localhost, 'cloudinary' untuk production).
+    // Tetap mendukung PAYMENT_STORAGE sebagai fallback untuk kompatibilitas konfigurasi lama.
+    'media' => [
+        'storage' => env('MEDIA_STORAGE', env('PAYMENT_STORAGE', 'local')),
+    ],
+
 
 ];

@@ -19,3 +19,6 @@ export function useAuth() {
 export default useAuth;
 
 /** useAuth.js bukan tempat proses loginnya (proses login ada di AuthContext.jsx). File useAuth.js ini hanyalah "alat pengambil data" dari AuthContext.jsx.*/
+// useAuth.js adalah custom hook React yang memudahkan komponen lain untuk mengakses data autentikasi (user, loading, isAuthenticated) dan fungsi login, register, logout dari AuthContext. Hook ini harus dipanggil di dalam AuthProvider agar dapat berfungsi dengan benar.
+
+/**  */

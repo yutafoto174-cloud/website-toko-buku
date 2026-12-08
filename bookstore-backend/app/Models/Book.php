@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MediaStorageService;
 use Database\Factories\BookFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -57,22 +58,7 @@ class Book extends Model
     protected function coverUrl(): Attribute
     {
         return Attribute::make(
-            get: function (): ?string {
-                if (!$this->cover_image) {
-                    return null;
-                }
-
-                // Jika sudah berupa URL lengkap, gunakan langsung.
-                if (
-                    str_starts_with($this->cover_image, 'https://') ||
-                    str_starts_with($this->cover_image, 'http://')
-                ) {
-                    return $this->cover_image;
-                }
-
-                // Untuk gambar lama yang masih tersimpan di storage lokal.
-                return asset('storage/'.$this->cover_image);
-            },
+            get: fn (): ?string => MediaStorageService::resolveUrl($this->cover_image),
         );
     }
 

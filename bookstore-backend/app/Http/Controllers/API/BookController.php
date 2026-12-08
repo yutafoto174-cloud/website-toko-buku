@@ -6,23 +6,24 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BookRequest;
 use App\Http\Resources\BookResource;
 use App\Models\Book;
+use App\Services\MediaStorageService;
 use App\Services\StockService;
-use Cloudinary\Cloudinary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Controller untuk pengelolaan katalog buku (publik dan admin).
- * Terhubung ke rute /api/books* & /api/admin/books, menggunakan StockService dan model Book.
+ * Terhubung ke rute /api/books* & /api/admin/books, menggunakan StockService, MediaStorageService, dan model Book.
  */
 class BookController extends Controller
 {
     public function __construct(
-        protected StockService $stockService
+        protected StockService $stockService,
+        protected MediaStorageService $mediaStorage
     ) {}
 
     /**
@@ -116,86 +117,7 @@ class BookController extends Controller
     }
 
     /**
-     * Mengunggah sampul buku ke Cloudinary.
-     */
-    private function uploadCover($file): string
-    {
-        $cloudinary = new Cloudinary();
-
-        $result = $cloudinary->uploadApi()->upload(
-            $file->getRealPath(),
-            [
-                'folder' => 'books',
-                'resource_type' => 'image',
-            ]
-        );
-
-        return $result['secure_url'];
-    }
-
-    /**
-     * Menghapus sampul dari Cloudinary atau storage lokal lama.
-     */
-    private function deleteCoverImage(?string $coverImage): void
-    {
-        if (!$coverImage) {
-            return;
-        }
-
-        // Jika sampul merupakan URL Cloudinary.
-        $host = parse_url($coverImage, PHP_URL_HOST);
-
-        if (
-            $host &&
-            str_contains(strtolower($host), 'cloudinary.com')
-        ) {
-            $path = parse_url($coverImage, PHP_URL_PATH);
-
-            if (!$path || !str_contains($path, '/upload/')) {
-                return;
-            }
-
-            $parts = explode('/upload/', $path, 2);
-
-            $publicId = $parts[1] ?? '';
-
-            // Hilangkan versi Cloudinary, misalnya v123456789/.
-            $publicId = preg_replace(
-                '#^v[0-9]+/#',
-                '',
-                $publicId
-            );
-
-            // Hilangkan ekstensi file.
-            $publicId = preg_replace(
-                '/\.[^.\/]+$/',
-                '',
-                $publicId
-            );
-
-            if (!$publicId) {
-                return;
-            }
-
-            $cloudinary = new Cloudinary();
-
-            $cloudinary->uploadApi()->destroy(
-                $publicId,
-                [
-                    'resource_type' => 'image',
-                    'type' => 'upload',
-                ]
-            );
-
-            return;
-        }
-
-        // Mendukung gambar lama yang masih berada di storage lokal.
-        Storage::disk('public')->delete($coverImage);
-    }
-
-    /**
-     * Menambahkan buku baru beserta upload cover dan pencatatan stok awal.
+     * Menambahkan buku baru beserta upload cover terpusat dan pencatatan stok awal.
      */
     public function store(BookRequest $request): JsonResponse
     {
@@ -205,37 +127,46 @@ class BookController extends Controller
 
         unset($data['stock']);
 
+        $uploadedCover = null;
+
         if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $this->uploadCover(
-                $request->file('cover_image')
+            $uploadedCover = $this->mediaStorage->upload(
+                $request->file('cover_image'),
+                'books'
             );
+            $data['cover_image'] = $uploadedCover;
         }
 
-        // Pembuatan buku dan mutasi stok bersifat atomik.
-        $book = DB::transaction(function () use (
-            $data,
-            $initialStock,
-            $request
-        ) {
+        // Pembuatan buku dan mutasi stok bersifat atomik; hapus gambar baru jika transaksi DB gagal.
+        try {
+            $book = DB::transaction(function () use (
+                $data,
+                $initialStock,
+                $request
+            ) {
 
-            $book = Book::query()->create([
-                ...$data,
-                'stock' => 0,
-            ]);
+                $book = Book::query()->create([
+                    ...$data,
+                    'stock' => 0,
+                ]);
 
-            if ($initialStock > 0) {
+                if ($initialStock > 0) {
 
-                $this->stockService->adjustStock(
-                    $book,
-                    $initialStock,
-                    $request->user()->id,
-                    'Stok awal saat buku dibuat'
-                );
-            }
+                    $this->stockService->adjustStock(
+                        $book,
+                        $initialStock,
+                        $request->user()->id,
+                        'Stok awal saat buku dibuat'
+                    );
+                }
 
-            return $book->fresh('category');
+                return $book->fresh('category');
 
-        }, 3);
+            }, 3);
+        } catch (Throwable $exception) {
+            $this->mediaStorage->delete($uploadedCover);
+            throw $exception;
+        }
 
         return (new BookResource($book))
             ->response()
@@ -259,46 +190,54 @@ class BookController extends Controller
         unset($data['stock']);
 
         $oldCover = $book->cover_image;
+        $uploadedCover = null;
 
         if ($request->hasFile('cover_image')) {
 
-            $data['cover_image'] = $this->uploadCover(
-                $request->file('cover_image')
+            $uploadedCover = $this->mediaStorage->upload(
+                $request->file('cover_image'),
+                'books'
             );
+            $data['cover_image'] = $uploadedCover;
 
         } else {
 
             unset($data['cover_image']);
         }
 
-        // Update buku dan penyesuaian stok dalam satu transaksi.
-        DB::transaction(function () use (
-            $book,
-            $data,
-            $newStock,
-            $request
-        ) {
+        // Update buku dan penyesuaian stok dalam satu transaksi; bersihkan cover baru jika gagal.
+        try {
+            DB::transaction(function () use (
+                $book,
+                $data,
+                $newStock,
+                $request
+            ) {
 
-            $book->update($data);
+                $book->update($data);
 
-            if ($newStock !== null) {
+                if ($newStock !== null) {
 
-                $this->stockService->adjustStock(
-                    $book,
-                    $newStock,
-                    $request->user()->id,
-                    'Penyesuaian stok melalui form buku'
-                );
-            }
+                    $this->stockService->adjustStock(
+                        $book,
+                        $newStock,
+                        $request->user()->id,
+                        'Penyesuaian stok melalui form buku'
+                    );
+                }
 
-        }, 3);
+            }, 3);
+        } catch (Throwable $exception) {
+            $this->mediaStorage->delete($uploadedCover);
+            throw $exception;
+        }
 
         // Hapus cover lama setelah update berhasil.
         if (
-            $request->hasFile('cover_image') &&
+            $uploadedCover &&
             $oldCover
         ) {
-            $this->deleteCoverImage($oldCover);
+            $this->mediaStorage->delete($oldCover);
         }
 
         return new BookResource(
@@ -339,7 +278,7 @@ class BookController extends Controller
         $book->delete();
 
         if ($oldCover) {
-            $this->deleteCoverImage($oldCover);
+            $this->mediaStorage->delete($oldCover);
         }
 
         return response()->json([

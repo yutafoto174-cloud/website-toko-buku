@@ -21,3 +21,5 @@ class DatabaseSeeder extends Seeder
         ]);
     }
 }
+
+//seeders/DatabaseSeeder.php adalah seeder utama Laravel yang memanggil seeder lain (UserSeeder, CategorySeeder, BookSeeder) untuk mengisi data awal database secara berurutan.

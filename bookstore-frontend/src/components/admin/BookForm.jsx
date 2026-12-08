@@ -177,3 +177,5 @@ export default function BookForm({ initialData = {}, categories = [], errors = {
     </form>
   );
 }
+
+// BookForm.jsx adalah komponen React yang menampilkan form untuk menambah atau mengubah data buku. Form ini mendukung input teks, angka, textarea, dan file upload untuk cover buku. Komponen ini juga menangani validasi error dari API dan menampilkan preview gambar cover yang dipilih.

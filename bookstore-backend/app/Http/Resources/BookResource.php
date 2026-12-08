@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\MediaStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,20 +18,8 @@ class BookResource extends JsonResource
     {
         $coverImage = $this->cover_image;
 
-        // Gunakan URL Cloudinary secara langsung.
-        // Path gambar lama tetap menggunakan storage publik.
-        $coverUrl = null;
-
-        if ($coverImage) {
-            if (
-                str_starts_with($coverImage, 'https://') ||
-                str_starts_with($coverImage, 'http://')
-            ) {
-                $coverUrl = $coverImage;
-            } else {
-                $coverUrl = asset('storage/'.$coverImage);
-            }
-        }
+        // Gunakan resolver terpusat agar URL Cloudinary dan path storage lokal lama sama-sama didukung.
+        $coverUrl = MediaStorageService::resolveUrl($coverImage);
 
         return [
             'id' => $this->id,
@@ -52,3 +41,6 @@ class BookResource extends JsonResource
         ];
     }
 }
+
+
+//BookResource.php adalah API Resource Laravel yang berfungsi sebagai pembentuk dan penyeragam format JSON untuk data buku sebelum dikirim dari backend ke frontend React

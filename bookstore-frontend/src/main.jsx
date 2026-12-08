@@ -8,12 +8,12 @@ import { createRoot } from 'react-dom/client';
 
 import {
   QueryClient,
-  QueryClientProvider,
+  QueryClientProvider, // QueryClientProvider untuk menyediakan konteks React Query ke seluruh aplikasi
 } from '@tanstack/react-query';
 
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast'; // Toaster untuk menampilkan notifikasi toast di seluruh aplikasi
 
-import { BookProvider } from './contexts/BookContext.jsx';
+import { BookProvider } from './contexts/BookContext.jsx'; // BookProvider untuk menyediakan konteks global buku dan kategori ke seluruh aplikasi
 import './assets/styles/global.css';
 import App from './App.jsx';
 

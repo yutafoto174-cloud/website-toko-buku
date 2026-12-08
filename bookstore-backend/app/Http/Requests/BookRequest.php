@@ -37,3 +37,7 @@ class BookRequest extends FormRequest
         ];
     }
 }
+
+
+//BookRequest.php adalah Form Request Laravel yang berfungsi sebagai penyaring dan pemeriksa (validasi) data input buku sebelum data tersebut masuk ke BookController.php (method store dan update).
+// Jika ada data yang salah atau kosong, Laravel otomatis menghentikan proses dan mengembalikan response JSON 422 Unprocessable Entity berisi daftar error (errors), sehingga pesan error bisa langsung ditampilkan di form frontend dan data kotor tidak masuk ke database. 

@@ -8,17 +8,18 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
  * Service untuk menangani unggah bukti pembayaran dan verifikasi pembayaran oleh admin.
- * Dipanggil oleh PaymentController; berinteraksi dengan Order, Payment, Notification, dan Storage.
+ * Dipanggil oleh PaymentController; berinteraksi dengan Order, Payment, Notification, dan MediaStorageService.
  */
 class PaymentService
 {
+    public function __construct(protected MediaStorageService $mediaStorage) {}
+
     /**
-     * Menyimpan file bukti transfer ke disk 'public' dan mencatat/memperbarui data Payment.
+     * Menyimpan file bukti transfer via MediaStorageService (local/cloudinary) dan mencatat data Payment.
      */
     public function uploadProof(
         Order $order,
@@ -26,10 +27,10 @@ class PaymentService
         UploadedFile $proofFile
     ): Payment {
 
-        // Simpan file bukti pembayaran ke Storage::disk('public') di folder payments/
-        $newPath = $proofFile->store(
-            'payments',
-            'public'
+        // Simpan file bukti pembayaran melalui MediaStorageService sesuai MEDIA_STORAGE
+        $newPath = $this->mediaStorage->upload(
+            $proofFile,
+            'payments'
         );
 
         $oldPath = null;
@@ -100,15 +101,15 @@ class PaymentService
 
         } catch (\Throwable $exception) {
 
-            // Hapus file baru dari Storage::disk('public') jika transaksi DB gagal
-            Storage::disk('public')->delete($newPath);
+            // Hapus file baru dari storage/Cloudinary jika transaksi DB gagal
+            $this->mediaStorage->delete($newPath);
 
             throw $exception;
         }
 
         // Menghapus bukti lama setelah penyimpanan baru berhasil.
         if ($oldPath && $oldPath !== $newPath) {
-            Storage::disk('public')->delete($oldPath);
+            $this->mediaStorage->delete($oldPath);
         }
 
         return $payment;

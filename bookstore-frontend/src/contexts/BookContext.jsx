@@ -2,9 +2,9 @@
 import { createContext, useState } from 'react';
 
 import {
-  useQuery,
-  useMutation,
-  useQueryClient,
+  useQuery, //useQuery untuk mengambil daftar buku
+  useMutation, //useMutation untuk menambahkan, memperbarui, dan menghapus buku
+  useQueryClient, //useQueryClient untuk mengakses cache query global React Query
 } from '@tanstack/react-query';
 
 import bookService from '../services/bookService';
@@ -132,3 +132,6 @@ export function BookProvider({ children }) {
     </BookContext.Provider>
   );
 }
+
+
+// BookContext.jsx adalah konteks global React yang menyediakan data buku, kategori, filter/paginasi, dan fungsi mutasi CRUD buku. Komponen ini menggunakan React Query untuk mengambil dan mengelola data dari bookService dan categoryService, serta menyediakan state dan fungsi yang dapat diakses oleh komponen anak melalui hook useBookContext.

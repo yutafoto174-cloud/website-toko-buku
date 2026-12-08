@@ -38,6 +38,11 @@ export default function CartItem({
       <img
         src={book.cover_url || '/images/default-book.png'}
         alt={book.title}
+        onError={(e) => {
+          if (e.currentTarget.dataset.fallbackApplied) return;
+          e.currentTarget.dataset.fallbackApplied = '1';
+          e.currentTarget.src = '/images/default-book.png';
+        }}
         className="w-16 h-22 object-cover rounded-lg bg-slate-100 shrink-0"
       />
       <div className="flex-1 min-w-0">

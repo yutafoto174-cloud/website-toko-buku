@@ -10,6 +10,12 @@ import formatCurrency from '../../utils/formatCurrency';
 export default function PaymentVerification({ payments = [], onVerify }) {
   // Menyimpan data pembayaran yang bukti transfernya sedang diperbesar di Modal
   const [selectedProof, setSelectedProof] = useState(null);
+  // Mencatat ID pembayaran yang gambarnya gagal dimuat agar tampil fallback rapi
+  const [brokenProofIds, setBrokenProofIds] = useState({});
+
+  const markProofBroken = (paymentId) => {
+    setBrokenProofIds((prev) => ({ ...prev, [paymentId]: true }));
+  };
 
   if (payments.length === 0) {
     return (
@@ -27,7 +33,7 @@ export default function PaymentVerification({ payments = [], onVerify }) {
           className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div className="flex items-start gap-4">
-            {payment.proof_url ? (
+            {payment.proof_url && !brokenProofIds[payment.id] ? (
               <button
                 type="button"
                 onClick={() => setSelectedProof(payment)}
@@ -37,6 +43,7 @@ export default function PaymentVerification({ payments = [], onVerify }) {
                 <img
                   src={payment.proof_url}
                   alt={`Bukti pembayaran pesanan #${payment.order_id}`}
+                  onError={() => markProofBroken(payment.id)}
                   className="w-20 h-20 object-cover"
                 />
                 <span className="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[10px] py-0.5 text-center">
@@ -45,7 +52,7 @@ export default function PaymentVerification({ payments = [], onVerify }) {
               </button>
             ) : (
               <div className="w-20 h-20 rounded-lg border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400 text-center p-2 shrink-0">
-                Belum ada bukti
+                {payment.proof_url ? 'Gambar tidak tersedia' : 'Belum ada bukti'}
               </div>
             )}
             <div>

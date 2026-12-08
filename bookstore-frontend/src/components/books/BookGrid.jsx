@@ -22,3 +22,5 @@ export default function BookGrid({ books = [], onAddToCart }) {
     </div>
   );
 }
+
+// BookGrid.jsx adalah komponen React yang menampilkan grid responsif dari daftar buku menggunakan BookCard. Jika tidak ada buku, akan ditampilkan pesan kosong. Komponen ini juga mendukung callback untuk menambah buku ke keranjang melalui props onAddToCart.

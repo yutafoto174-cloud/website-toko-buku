@@ -15,12 +15,17 @@ export default function BookCard({ book, onAddToCart }) {
   return (
     <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col hover:shadow-md transition">
       <Link to={bookUrl} className="block aspect-[3/4] bg-slate-100 overflow-hidden">
-        {/* Lazy loading agar gambar di luar layar tidak memperlambat loading awal */}
+        {/* Lazy loading & fallback otomatis jika gambar gagal dimuat */}
         <img
           src={book.cover_url || '/images/default-book.png'}
           alt={book.title}
           loading="lazy"
           decoding="async"
+          onError={(e) => {
+            if (e.currentTarget.dataset.fallbackApplied) return;
+            e.currentTarget.dataset.fallbackApplied = '1';
+            e.currentTarget.src = '/images/default-book.png';
+          }}
           className="w-full h-full object-cover"
         />
       </Link>
@@ -49,3 +54,5 @@ export default function BookCard({ book, onAddToCart }) {
     </div>
   );
 }
+
+// bookstore-frontend/src/components/books/BookCard.jsx adalah komponen React yang menampilkan kartu ringkas satu buku pada grid katalog dan beranda. Kartu ini menampilkan gambar sampul, judul, penulis, kategori, harga, dan tombol untuk menambah buku ke keranjang jika tersedia. URL detail buku dibuat user-friendly menggunakan createBookSlug agar mudah dibaca dan diingat.

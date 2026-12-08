@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Services\AIRecommendationService;
+use App\Services\MediaStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -132,8 +133,8 @@ class AIRecommendationController extends Controller
                         'price' => $book->price,
                         'stock' => (int) $book->stock,
                         'cover_image' => $book->cover_image,
-                        // Bentuk URL lengkap ke storage publik agar gambar cover tampil di frontend
-                        'cover_url' => $book->cover_image ? asset('storage/'.$book->cover_image) : null,
+                        // Bentuk URL gambar yang mendukung Cloudinary maupun path storage lokal
+                        'cover_url' => MediaStorageService::resolveUrl($book->cover_image),
                         'average_rating' => $book->average_rating !== null
                             ? round((float) $book->average_rating, 1)
                             : null,

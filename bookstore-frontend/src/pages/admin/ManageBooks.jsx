@@ -178,6 +178,11 @@ export default function ManageBooks() {
                       <img
                         src={book.cover_url || '/images/default-book.png'}
                         alt={book.title}
+                        onError={(e) => {
+                          if (e.currentTarget.dataset.fallbackApplied) return;
+                          e.currentTarget.dataset.fallbackApplied = '1';
+                          e.currentTarget.src = '/images/default-book.png';
+                        }}
                         className="w-10 h-14 object-cover rounded border border-slate-200 shrink-0"
                       />
                       <div>

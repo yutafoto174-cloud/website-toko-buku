@@ -10,3 +10,5 @@ export default function Loading({ text = 'Memuat data...' }) {
     </div>
   );
 }
+
+// Loading.jsx adalah komponen React yang menampilkan indikator loading spinner dengan teks opsional di bawahnya. Komponen ini digunakan untuk memberi tahu pengguna bahwa aplikasi sedang memproses permintaan atau menunggu data dari server.
