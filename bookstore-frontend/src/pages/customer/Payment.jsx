@@ -78,7 +78,6 @@ export default function Payment() {
   const canUpload =
     !loading &&
     order &&
-    !uploading &&
     !isPaid &&
     !isWaitingVerification &&
     !isCancelled &&
@@ -90,7 +89,7 @@ export default function Payment() {
 
   // Mengunggah file bukti pembayaran ke API (multipart) dan memperbarui status tampilan
   const handleUpload = async (file) => {
-    if (!canUpload) {
+    if (!canUpload || uploading) {
       toast.error('Pesanan ini tidak menerima pembayaran saat ini.');
       return;
     }
